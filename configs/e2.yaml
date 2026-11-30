@@ -1,0 +1,28 @@
+# E2: multi-layer synthetic validation of Part B (rank allocation under a parameter budget).
+out_dir: results/e2
+d_out: 64                               # shared output
+d_ins: [32, 48, 64, 96, 128, 192]       # L = 6 independent feature blocks, w_l = d_in,l + d_out
+C: [6.0, 2.0, 5.0, 3.0, 8.0, 4.0]       # s_{l,i} = C_l i^(-alpha_l) for M*_l = Δ*_l Σ_l^{1/2}
+alphas: [1.0, 0.8, 1.5, 1.2, 0.9, 1.1]
+cov_decay: 1.0
+basis: random
+noise: 1.0
+ns: [1000, 4000, 16000]
+# Budget P as a fraction of the dense (full fine-tune) parameter count Σ_l d_in,l * d_out, rounded to a
+# multiple of Σ_l w_l so that uniform rank spends exactly P (otherwise uniform is handicapped by rounding).
+budget_fracs: [0.10, 0.25, 0.50]
+seeds: [0, 1, 2, 3, 4]
+random_draws: 3                         # random allocations per (n, seed, budget)
+bcd: {max_iter: 300, tol: 1.0e-10}
+pilot_debias: subtract                  # or gd (Gavish–Donoho shrinkage); see e2.debias
+
+# Heterogeneity sweep for Theorem B2 (common alpha). a_l = C_l^2 = g * w_l * h^(u_l) with u_l spread
+# over [-1/2, 1/2], so C_l^2/w_l spans a factor h across layers (h = 1: uniform rank is optimal).
+hetero:
+  alpha: 1.0
+  g: 0.1
+  u: [0.5, -0.5, 0.1, -0.3, 0.3, -0.1]
+  hs: [1, 2, 4, 8, 16, 32, 64]
+  n: 16000
+  uniform_rank: 8      # budget P = 8 * Σ w_l (~21% of dense); uniform rank spends it exactly
+  seeds: [0, 1, 2]

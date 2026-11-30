@@ -1,0 +1,804 @@
+=== stage sweep
+Loading weights:   0%|          | 0/197 [00:00<?, ?it/s]Loading weights: 100%|██████████| 197/197 [00:00<00:00, 35426.08it/s]
+[transformers] [1mRobertaForSequenceClassification LOAD REPORT[0m from: FacebookAI/roberta-base
+Key                        | Status     | 
+---------------------------+------------+-
+lm_head.dense.bias         | UNEXPECTED | 
+lm_head.bias               | UNEXPECTED | 
+lm_head.dense.weight       | UNEXPECTED | 
+lm_head.layer_norm.bias    | UNEXPECTED | 
+lm_head.layer_norm.weight  | UNEXPECTED | 
+classifier.dense.weight    | MISSING    | 
+classifier.out_proj.bias   | MISSING    | 
+classifier.out_proj.weight | MISSING    | 
+classifier.dense.bias      | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+  step 50/1260 loss 0.6665 dev 0.4720 best 0.4720@50
+  step 100/1260 loss 0.5389 dev 0.7220 best 0.7220@100
+  step 150/1260 loss 0.3526 dev 0.7500 best 0.7500@150
+  step 200/1260 loss 0.4401 dev 0.7960 best 0.7960@200
+  step 250/1260 loss 0.3747 dev 0.8160 best 0.8160@250
+  step 300/1260 loss 0.4894 dev 0.8040 best 0.8160@250
+  step 350/1260 loss 0.4292 dev 0.8260 best 0.8260@350
+  step 400/1260 loss 0.2030 dev 0.7660 best 0.8260@350
+  step 450/1260 loss 0.0378 dev 0.8320 best 0.8320@450
+  step 500/1260 loss 0.1675 dev 0.8280 best 0.8320@450
+  step 550/1260 loss 0.2036 dev 0.8260 best 0.8320@450
+  step 600/1260 loss 0.0581 dev 0.8400 best 0.8400@600
+  step 650/1260 loss 0.0740 dev 0.8340 best 0.8400@600
+  step 700/1260 loss 0.0051 dev 0.8420 best 0.8420@700
+  step 750/1260 loss 0.0373 dev 0.8320 best 0.8420@700
+  step 800/1260 loss 0.0034 dev 0.8440 best 0.8440@800
+  step 850/1260 loss 0.0095 dev 0.8320 best 0.8440@800
+  step 900/1260 loss 0.0007 dev 0.8380 best 0.8440@800
+  step 950/1260 loss 0.0006 dev 0.8320 best 0.8440@800
+  step 1000/1260 loss 0.0063 dev 0.8300 best 0.8440@800
+  step 1050/1260 loss 0.2159 dev 0.8460 best 0.8460@1050
+  step 1100/1260 loss 0.0014 dev 0.8280 best 0.8460@1050
+  step 1150/1260 loss 0.0021 dev 0.8380 best 0.8460@1050
+  step 1200/1260 loss 0.0008 dev 0.8400 best 0.8460@1050
+  step 1250/1260 loss 0.0005 dev 0.8280 best 0.8460@1050
+  step 1260/1260 loss 0.0642 dev 0.8300 best 0.8460@1050
+[qnli_n2000_s0_uniform_b2] dev 0.8460 eval 0.8376 params 331776 (1.000 of budget)
+Loading weights:   0%|          | 0/197 [00:00<?, ?it/s]Loading weights: 100%|██████████| 197/197 [00:00<00:00, 34850.81it/s]
+[transformers] [1mRobertaForSequenceClassification LOAD REPORT[0m from: FacebookAI/roberta-base
+Key                        | Status     | 
+---------------------------+------------+-
+lm_head.dense.bias         | UNEXPECTED | 
+lm_head.bias               | UNEXPECTED | 
+lm_head.dense.weight       | UNEXPECTED | 
+lm_head.layer_norm.bias    | UNEXPECTED | 
+lm_head.layer_norm.weight  | UNEXPECTED | 
+classifier.dense.weight    | MISSING    | 
+classifier.out_proj.bias   | MISSING    | 
+classifier.out_proj.weight | MISSING    | 
+classifier.dense.bias      | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+  step 50/1260 loss 0.6569 dev 0.4720 best 0.4720@50
+  step 100/1260 loss 0.5678 dev 0.7160 best 0.7160@100
+  step 150/1260 loss 0.4882 dev 0.8000 best 0.8000@150
+  step 200/1260 loss 0.4187 dev 0.7840 best 0.8000@150
+  step 250/1260 loss 0.2858 dev 0.7960 best 0.8000@150
+  step 300/1260 loss 0.2823 dev 0.8080 best 0.8080@300
+  step 350/1260 loss 0.2044 dev 0.8020 best 0.8080@300
+  step 400/1260 loss 0.1924 dev 0.8180 best 0.8180@400
+  step 450/1260 loss 0.2827 dev 0.8340 best 0.8340@450
+  step 500/1260 loss 0.0606 dev 0.8120 best 0.8340@450
+  step 550/1260 loss 0.2618 dev 0.7960 best 0.8340@450
+  step 600/1260 loss 0.2401 dev 0.7940 best 0.8340@450
+  step 650/1260 loss 0.0363 dev 0.8120 best 0.8340@450
+  step 700/1260 loss 0.0927 dev 0.8040 best 0.8340@450
+  step 750/1260 loss 0.0047 dev 0.8240 best 0.8340@450
+[qnli_n2000_s1_uniform_b2] dev 0.8340 eval 0.8614 params 331776 (1.000 of budget)
+Loading weights:   0%|          | 0/197 [00:00<?, ?it/s]Loading weights: 100%|██████████| 197/197 [00:00<00:00, 36028.51it/s]
+[transformers] [1mRobertaForSequenceClassification LOAD REPORT[0m from: FacebookAI/roberta-base
+Key                        | Status     | 
+---------------------------+------------+-
+lm_head.dense.bias         | UNEXPECTED | 
+lm_head.bias               | UNEXPECTED | 
+lm_head.dense.weight       | UNEXPECTED | 
+lm_head.layer_norm.bias    | UNEXPECTED | 
+lm_head.layer_norm.weight  | UNEXPECTED | 
+classifier.dense.weight    | MISSING    | 
+classifier.out_proj.bias   | MISSING    | 
+classifier.out_proj.weight | MISSING    | 
+classifier.dense.bias      | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+  step 50/1260 loss 0.6926 dev 0.4720 best 0.4720@50
+  step 100/1260 loss 0.5198 dev 0.7600 best 0.7600@100
+  step 150/1260 loss 0.4939 dev 0.7800 best 0.7800@150
+  step 200/1260 loss 0.3569 dev 0.7460 best 0.7800@150
+  step 250/1260 loss 0.3424 dev 0.8120 best 0.8120@250
+  step 300/1260 loss 0.4678 dev 0.8340 best 0.8340@300
+  step 350/1260 loss 0.3295 dev 0.8280 best 0.8340@300
+  step 400/1260 loss 0.1885 dev 0.8360 best 0.8360@400
+  step 450/1260 loss 0.1302 dev 0.8400 best 0.8400@450
+  step 500/1260 loss 0.0146 dev 0.8260 best 0.8400@450
+  step 550/1260 loss 0.0110 dev 0.8360 best 0.8400@450
+  step 600/1260 loss 0.4464 dev 0.8320 best 0.8400@450
+  step 650/1260 loss 0.1270 dev 0.8400 best 0.8400@450
+  step 700/1260 loss 0.0262 dev 0.8380 best 0.8400@450
+  step 750/1260 loss 0.2563 dev 0.8260 best 0.8400@450
+[qnli_n2000_s2_uniform_b2] dev 0.8400 eval 0.8526 params 331776 (1.000 of budget)
+Loading weights:   0%|          | 0/197 [00:00<?, ?it/s]Loading weights: 100%|██████████| 197/197 [00:00<00:00, 34045.24it/s]
+[transformers] [1mRobertaForSequenceClassification LOAD REPORT[0m from: FacebookAI/roberta-base
+Key                        | Status     | 
+---------------------------+------------+-
+lm_head.dense.bias         | UNEXPECTED | 
+lm_head.bias               | UNEXPECTED | 
+lm_head.dense.weight       | UNEXPECTED | 
+lm_head.layer_norm.bias    | UNEXPECTED | 
+lm_head.layer_norm.weight  | UNEXPECTED | 
+classifier.dense.weight    | MISSING    | 
+classifier.out_proj.bias   | MISSING    | 
+classifier.out_proj.weight | MISSING    | 
+classifier.dense.bias      | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+  step 50/1260 loss 0.6636 dev 0.4720 best 0.4720@50
+  step 100/1260 loss 0.5781 dev 0.6960 best 0.6960@100
+  step 150/1260 loss 0.3235 dev 0.7960 best 0.7960@150
+  step 200/1260 loss 0.2396 dev 0.7580 best 0.7960@150
+  step 250/1260 loss 0.3533 dev 0.8240 best 0.8240@250
+  step 300/1260 loss 0.4847 dev 0.8200 best 0.8240@250
+  step 350/1260 loss 0.2969 dev 0.8200 best 0.8240@250
+  step 400/1260 loss 0.0431 dev 0.8280 best 0.8280@400
+  step 450/1260 loss 0.0645 dev 0.8200 best 0.8280@400
+  step 500/1260 loss 0.0346 dev 0.8240 best 0.8280@400
+  step 550/1260 loss 0.2336 dev 0.8280 best 0.8280@400
+  step 600/1260 loss 0.0192 dev 0.8320 best 0.8320@600
+  step 650/1260 loss 0.0973 dev 0.8320 best 0.8320@600
+  step 700/1260 loss 0.0016 dev 0.8360 best 0.8360@700
+  step 750/1260 loss 0.0153 dev 0.8260 best 0.8360@700
+  step 800/1260 loss 0.0014 dev 0.8340 best 0.8360@700
+  step 850/1260 loss 0.1331 dev 0.8280 best 0.8360@700
+  step 900/1260 loss 0.0038 dev 0.8360 best 0.8360@700
+  step 950/1260 loss 0.0008 dev 0.8460 best 0.8460@950
+  step 1000/1260 loss 0.2644 dev 0.8320 best 0.8460@950
+  step 1050/1260 loss 0.0111 dev 0.8420 best 0.8460@950
+  step 1100/1260 loss 0.0046 dev 0.8380 best 0.8460@950
+  step 1150/1260 loss 0.0003 dev 0.8340 best 0.8460@950
+  step 1200/1260 loss 0.0008 dev 0.8400 best 0.8460@950
+  step 1250/1260 loss 0.0003 dev 0.8400 best 0.8460@950
+[qnli_n2000_s0_uniform_b8] dev 0.8460 eval 0.8501 params 1327104 (1.000 of budget)
+Loading weights:   0%|          | 0/197 [00:00<?, ?it/s]Loading weights: 100%|██████████| 197/197 [00:00<00:00, 35394.21it/s]
+[transformers] [1mRobertaForSequenceClassification LOAD REPORT[0m from: FacebookAI/roberta-base
+Key                        | Status     | 
+---------------------------+------------+-
+lm_head.dense.bias         | UNEXPECTED | 
+lm_head.bias               | UNEXPECTED | 
+lm_head.dense.weight       | UNEXPECTED | 
+lm_head.layer_norm.bias    | UNEXPECTED | 
+lm_head.layer_norm.weight  | UNEXPECTED | 
+classifier.dense.weight    | MISSING    | 
+classifier.out_proj.bias   | MISSING    | 
+classifier.out_proj.weight | MISSING    | 
+classifier.dense.bias      | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+  step 50/1260 loss 0.6545 dev 0.4720 best 0.4720@50
+  step 100/1260 loss 0.4884 dev 0.7680 best 0.7680@100
+  step 150/1260 loss 0.4374 dev 0.8080 best 0.8080@150
+  step 200/1260 loss 0.2290 dev 0.8240 best 0.8240@200
+  step 250/1260 loss 0.2008 dev 0.7980 best 0.8240@200
+  step 300/1260 loss 0.2147 dev 0.8360 best 0.8360@300
+  step 350/1260 loss 0.1037 dev 0.8520 best 0.8520@350
+  step 400/1260 loss 0.1415 dev 0.8060 best 0.8520@350
+  step 450/1260 loss 0.2108 dev 0.8220 best 0.8520@350
+  step 500/1260 loss 0.0421 dev 0.8220 best 0.8520@350
+  step 550/1260 loss 0.1326 dev 0.8300 best 0.8520@350
+  step 600/1260 loss 0.0681 dev 0.8480 best 0.8520@350
+  step 650/1260 loss 0.0235 dev 0.8140 best 0.8520@350
+[qnli_n2000_s1_uniform_b8] dev 0.8520 eval 0.8620 params 1327104 (1.000 of budget)
+Loading weights:   0%|          | 0/197 [00:00<?, ?it/s]Loading weights: 100%|██████████| 197/197 [00:00<00:00, 34472.77it/s]
+[transformers] [1mRobertaForSequenceClassification LOAD REPORT[0m from: FacebookAI/roberta-base
+Key                        | Status     | 
+---------------------------+------------+-
+lm_head.dense.bias         | UNEXPECTED | 
+lm_head.bias               | UNEXPECTED | 
+lm_head.dense.weight       | UNEXPECTED | 
+lm_head.layer_norm.bias    | UNEXPECTED | 
+lm_head.layer_norm.weight  | UNEXPECTED | 
+classifier.dense.weight    | MISSING    | 
+classifier.out_proj.bias   | MISSING    | 
+classifier.out_proj.weight | MISSING    | 
+classifier.dense.bias      | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+  step 50/1260 loss 0.6932 dev 0.4720 best 0.4720@50
+  step 100/1260 loss 0.5645 dev 0.7680 best 0.7680@100
+  step 150/1260 loss 0.4491 dev 0.7740 best 0.7740@150
+  step 200/1260 loss 0.3101 dev 0.7740 best 0.7740@150
+  step 250/1260 loss 0.3572 dev 0.8180 best 0.8180@250
+  step 300/1260 loss 0.3391 dev 0.8320 best 0.8320@300
+  step 350/1260 loss 0.2915 dev 0.8320 best 0.8320@300
+  step 400/1260 loss 0.2742 dev 0.8180 best 0.8320@300
+  step 450/1260 loss 0.0723 dev 0.8220 best 0.8320@300
+  step 500/1260 loss 0.0047 dev 0.8040 best 0.8320@300
+  step 550/1260 loss 0.1709 dev 0.8280 best 0.8320@300
+  step 600/1260 loss 0.0750 dev 0.8320 best 0.8320@300
+[qnli_n2000_s2_uniform_b8] dev 0.8320 eval 0.8541 params 1327104 (1.000 of budget)
+Loading weights:   0%|          | 0/197 [00:00<?, ?it/s]Loading weights: 100%|██████████| 197/197 [00:00<00:00, 34733.61it/s]
+[transformers] [1mRobertaForSequenceClassification LOAD REPORT[0m from: FacebookAI/roberta-base
+Key                        | Status     | 
+---------------------------+------------+-
+lm_head.dense.bias         | UNEXPECTED | 
+lm_head.bias               | UNEXPECTED | 
+lm_head.dense.weight       | UNEXPECTED | 
+lm_head.layer_norm.bias    | UNEXPECTED | 
+lm_head.layer_norm.weight  | UNEXPECTED | 
+classifier.dense.weight    | MISSING    | 
+classifier.out_proj.bias   | MISSING    | 
+classifier.out_proj.weight | MISSING    | 
+classifier.dense.bias      | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+  step 50/1260 loss 0.6650 dev 0.4720 best 0.4720@50
+  step 100/1260 loss 0.4407 dev 0.7680 best 0.7680@100
+  step 150/1260 loss 0.3136 dev 0.8040 best 0.8040@150
+  step 200/1260 loss 0.3598 dev 0.8080 best 0.8080@200
+  step 250/1260 loss 0.2948 dev 0.8180 best 0.8180@250
+  step 300/1260 loss 0.3383 dev 0.8240 best 0.8240@300
+  step 350/1260 loss 0.4614 dev 0.8100 best 0.8240@300
+  step 400/1260 loss 0.1101 dev 0.8260 best 0.8260@400
+  step 450/1260 loss 0.0112 dev 0.7940 best 0.8260@400
+  step 500/1260 loss 0.0234 dev 0.8100 best 0.8260@400
+  step 550/1260 loss 0.2956 dev 0.8140 best 0.8260@400
+  step 600/1260 loss 0.0185 dev 0.8140 best 0.8260@400
+  step 650/1260 loss 0.0930 dev 0.8160 best 0.8260@400
+  step 700/1260 loss 0.0492 dev 0.8060 best 0.8260@400
+[qnli_n2000_s0_uniform_b32] dev 0.8260 eval 0.8567 params 5308416 (1.000 of budget)
+Loading weights:   0%|          | 0/197 [00:00<?, ?it/s]Loading weights: 100%|██████████| 197/197 [00:00<00:00, 35643.08it/s]
+[transformers] [1mRobertaForSequenceClassification LOAD REPORT[0m from: FacebookAI/roberta-base
+Key                        | Status     | 
+---------------------------+------------+-
+lm_head.dense.bias         | UNEXPECTED | 
+lm_head.bias               | UNEXPECTED | 
+lm_head.dense.weight       | UNEXPECTED | 
+lm_head.layer_norm.bias    | UNEXPECTED | 
+lm_head.layer_norm.weight  | UNEXPECTED | 
+classifier.dense.weight    | MISSING    | 
+classifier.out_proj.bias   | MISSING    | 
+classifier.out_proj.weight | MISSING    | 
+classifier.dense.bias      | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+  step 50/1260 loss 0.6570 dev 0.4720 best 0.4720@50
+  step 100/1260 loss 0.3706 dev 0.7720 best 0.7720@100
+  step 150/1260 loss 0.4884 dev 0.8060 best 0.8060@150
+  step 200/1260 loss 0.3457 dev 0.8060 best 0.8060@150
+  step 250/1260 loss 0.1914 dev 0.7980 best 0.8060@150
+  step 300/1260 loss 0.2449 dev 0.8160 best 0.8160@300
+  step 350/1260 loss 0.4120 dev 0.8080 best 0.8160@300
+  step 400/1260 loss 0.0177 dev 0.7940 best 0.8160@300
+  step 450/1260 loss 0.2361 dev 0.8140 best 0.8160@300
+  step 500/1260 loss 0.1594 dev 0.8160 best 0.8160@300
+  step 550/1260 loss 0.1273 dev 0.8060 best 0.8160@300
+  step 600/1260 loss 0.0044 dev 0.8160 best 0.8160@300
+[qnli_n2000_s1_uniform_b32] dev 0.8160 eval 0.8305 params 5308416 (1.000 of budget)
+Loading weights:   0%|          | 0/197 [00:00<?, ?it/s]Loading weights: 100%|██████████| 197/197 [00:00<00:00, 32396.70it/s]
+[transformers] [1mRobertaForSequenceClassification LOAD REPORT[0m from: FacebookAI/roberta-base
+Key                        | Status     | 
+---------------------------+------------+-
+lm_head.dense.bias         | UNEXPECTED | 
+lm_head.bias               | UNEXPECTED | 
+lm_head.dense.weight       | UNEXPECTED | 
+lm_head.layer_norm.bias    | UNEXPECTED | 
+lm_head.layer_norm.weight  | UNEXPECTED | 
+classifier.dense.weight    | MISSING    | 
+classifier.out_proj.bias   | MISSING    | 
+classifier.out_proj.weight | MISSING    | 
+classifier.dense.bias      | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+  step 50/1260 loss 0.6910 dev 0.4720 best 0.4720@50
+  step 100/1260 loss 0.6620 dev 0.7440 best 0.7440@100
+  step 150/1260 loss 0.4208 dev 0.7580 best 0.7580@150
+  step 200/1260 loss 0.3573 dev 0.7800 best 0.7800@200
+  step 250/1260 loss 0.3930 dev 0.7880 best 0.7880@250
+  step 300/1260 loss 0.3827 dev 0.7720 best 0.7880@250
+  step 350/1260 loss 0.2283 dev 0.7920 best 0.7920@350
+  step 400/1260 loss 0.1823 dev 0.7940 best 0.7940@400
+  step 450/1260 loss 0.1114 dev 0.8180 best 0.8180@450
+  step 500/1260 loss 0.0262 dev 0.7940 best 0.8180@450
+  step 550/1260 loss 0.0290 dev 0.8060 best 0.8180@450
+  step 600/1260 loss 0.1325 dev 0.8060 best 0.8180@450
+  step 650/1260 loss 0.4258 dev 0.8100 best 0.8180@450
+  step 700/1260 loss 0.1167 dev 0.8220 best 0.8220@700
+  step 750/1260 loss 0.0909 dev 0.7960 best 0.8220@700
+  step 800/1260 loss 0.0151 dev 0.7800 best 0.8220@700
+  step 850/1260 loss 0.1667 dev 0.8240 best 0.8240@850
+  step 900/1260 loss 0.0110 dev 0.8000 best 0.8240@850
+  step 950/1260 loss 0.0075 dev 0.7960 best 0.8240@850
+  step 1000/1260 loss 0.0039 dev 0.7980 best 0.8240@850
+  step 1050/1260 loss 0.0082 dev 0.8040 best 0.8240@850
+  step 1100/1260 loss 0.0062 dev 0.8000 best 0.8240@850
+  step 1150/1260 loss 0.0033 dev 0.7960 best 0.8240@850
+[qnli_n2000_s2_uniform_b32] dev 0.8240 eval 0.8274 params 5308416 (1.000 of budget)
+Loading weights:   0%|          | 0/197 [00:00<?, ?it/s]Loading weights: 100%|██████████| 197/197 [00:00<00:00, 36451.29it/s]
+[transformers] [1mRobertaForSequenceClassification LOAD REPORT[0m from: FacebookAI/roberta-base
+Key                        | Status     | 
+---------------------------+------------+-
+lm_head.dense.bias         | UNEXPECTED | 
+lm_head.bias               | UNEXPECTED | 
+lm_head.dense.weight       | UNEXPECTED | 
+lm_head.layer_norm.bias    | UNEXPECTED | 
+lm_head.layer_norm.weight  | UNEXPECTED | 
+classifier.dense.weight    | MISSING    | 
+classifier.out_proj.bias   | MISSING    | 
+classifier.out_proj.weight | MISSING    | 
+classifier.dense.bias      | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+  step 50/1260 loss 0.6698 dev 0.4820 best 0.4820@50
+  step 100/1260 loss 0.5653 dev 0.7440 best 0.7440@100
+  step 150/1260 loss 0.4040 dev 0.8000 best 0.8000@150
+  step 200/1260 loss 0.4063 dev 0.7760 best 0.8000@150
+  step 250/1260 loss 0.3116 dev 0.8020 best 0.8020@250
+  step 300/1260 loss 0.6402 dev 0.7940 best 0.8020@250
+  step 350/1260 loss 0.3849 dev 0.8080 best 0.8080@350
+  step 400/1260 loss 0.0313 dev 0.8000 best 0.8080@350
+  step 450/1260 loss 0.1179 dev 0.8000 best 0.8080@350
+  step 500/1260 loss 0.0081 dev 0.7840 best 0.8080@350
+  step 550/1260 loss 0.1785 dev 0.8020 best 0.8080@350
+  step 600/1260 loss 0.1537 dev 0.8080 best 0.8080@350
+  step 650/1260 loss 0.0042 dev 0.7880 best 0.8080@350
+[qnli_n2000_s0_uniform_b128] dev 0.8080 eval 0.8356 params 21233664 (1.000 of budget)
+Loading weights:   0%|          | 0/197 [00:00<?, ?it/s]Loading weights: 100%|██████████| 197/197 [00:00<00:00, 36656.67it/s]
+[transformers] [1mRobertaForSequenceClassification LOAD REPORT[0m from: FacebookAI/roberta-base
+Key                        | Status     | 
+---------------------------+------------+-
+lm_head.dense.bias         | UNEXPECTED | 
+lm_head.bias               | UNEXPECTED | 
+lm_head.dense.weight       | UNEXPECTED | 
+lm_head.layer_norm.bias    | UNEXPECTED | 
+lm_head.layer_norm.weight  | UNEXPECTED | 
+classifier.dense.weight    | MISSING    | 
+classifier.out_proj.bias   | MISSING    | 
+classifier.out_proj.weight | MISSING    | 
+classifier.dense.bias      | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+  step 50/1260 loss 0.7316 dev 0.6920 best 0.6920@50
+  step 100/1260 loss 0.7433 dev 0.6760 best 0.6920@50
+  step 150/1260 loss 0.3881 dev 0.7780 best 0.7780@150
+  step 200/1260 loss 0.6626 dev 0.7500 best 0.7780@150
+  step 250/1260 loss 0.3234 dev 0.7840 best 0.7840@250
+  step 300/1260 loss 0.3294 dev 0.7800 best 0.7840@250
+  step 350/1260 loss 0.2142 dev 0.7900 best 0.7900@350
+  step 400/1260 loss 0.0537 dev 0.7820 best 0.7900@350
+  step 450/1260 loss 0.4655 dev 0.7760 best 0.7900@350
+  step 500/1260 loss 0.1440 dev 0.7760 best 0.7900@350
+  step 550/1260 loss 0.1882 dev 0.7840 best 0.7900@350
+  step 600/1260 loss 0.2957 dev 0.7940 best 0.7940@600
+  step 650/1260 loss 0.1980 dev 0.7960 best 0.7960@650
+  step 700/1260 loss 0.1167 dev 0.8000 best 0.8000@700
+  step 750/1260 loss 0.1319 dev 0.8120 best 0.8120@750
+  step 800/1260 loss 0.1579 dev 0.7960 best 0.8120@750
+  step 850/1260 loss 0.0179 dev 0.8060 best 0.8120@750
+  step 900/1260 loss 0.0095 dev 0.8100 best 0.8120@750
+  step 950/1260 loss 0.1282 dev 0.7980 best 0.8120@750
+  step 1000/1260 loss 0.0075 dev 0.7960 best 0.8120@750
+  step 1050/1260 loss 0.1355 dev 0.7980 best 0.8120@750
+[qnli_n2000_s1_uniform_b128] dev 0.8120 eval 0.8367 params 21233664 (1.000 of budget)
+Loading weights:   0%|          | 0/197 [00:00<?, ?it/s]Loading weights: 100%|██████████| 197/197 [00:00<00:00, 37623.07it/s]
+[transformers] [1mRobertaForSequenceClassification LOAD REPORT[0m from: FacebookAI/roberta-base
+Key                        | Status     | 
+---------------------------+------------+-
+lm_head.dense.bias         | UNEXPECTED | 
+lm_head.bias               | UNEXPECTED | 
+lm_head.dense.weight       | UNEXPECTED | 
+lm_head.layer_norm.bias    | UNEXPECTED | 
+lm_head.layer_norm.weight  | UNEXPECTED | 
+classifier.dense.weight    | MISSING    | 
+classifier.out_proj.bias   | MISSING    | 
+classifier.out_proj.weight | MISSING    | 
+classifier.dense.bias      | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+  step 50/1260 loss 0.6673 dev 0.6100 best 0.6100@50
+  step 100/1260 loss 0.4741 dev 0.7680 best 0.7680@100
+  step 150/1260 loss 0.3557 dev 0.7840 best 0.7840@150
+  step 200/1260 loss 0.1649 dev 0.7700 best 0.7840@150
+  step 250/1260 loss 0.1593 dev 0.8000 best 0.8000@250
+  step 300/1260 loss 0.3413 dev 0.8080 best 0.8080@300
+  step 350/1260 loss 0.2517 dev 0.8000 best 0.8080@300
+  step 400/1260 loss 0.1921 dev 0.8040 best 0.8080@300
+  step 450/1260 loss 0.0029 dev 0.7960 best 0.8080@300
+  step 500/1260 loss 0.0075 dev 0.8080 best 0.8080@300
+  step 550/1260 loss 0.0029 dev 0.8020 best 0.8080@300
+  step 600/1260 loss 0.0118 dev 0.7800 best 0.8080@300
+[qnli_n2000_s2_uniform_b128] dev 0.8080 eval 0.8503 params 21233664 (1.000 of budget)
+Loading weights:   0%|          | 0/197 [00:00<?, ?it/s]Loading weights: 100%|██████████| 197/197 [00:00<00:00, 34878.76it/s]
+[transformers] [1mRobertaForSequenceClassification LOAD REPORT[0m from: FacebookAI/roberta-base
+Key                        | Status     | 
+---------------------------+------------+-
+lm_head.dense.bias         | UNEXPECTED | 
+lm_head.bias               | UNEXPECTED | 
+lm_head.dense.weight       | UNEXPECTED | 
+lm_head.layer_norm.bias    | UNEXPECTED | 
+lm_head.layer_norm.weight  | UNEXPECTED | 
+classifier.dense.weight    | MISSING    | 
+classifier.out_proj.bias   | MISSING    | 
+classifier.out_proj.weight | MISSING    | 
+classifier.dense.bias      | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+  step 50/1260 loss 0.5767 dev 0.7760 best 0.7760@50
+  step 100/1260 loss 0.6345 dev 0.8413 best 0.8413@100
+  step 150/1260 loss 0.2319 dev 0.8621 best 0.8621@150
+  step 200/1260 loss 0.1256 dev 0.8593 best 0.8621@150
+  step 250/1260 loss 0.2472 dev 0.8550 best 0.8621@150
+  step 300/1260 loss 0.5999 dev 0.8763 best 0.8763@300
+  step 350/1260 loss 0.1197 dev 0.8654 best 0.8763@300
+  step 400/1260 loss 0.2364 dev 0.8782 best 0.8782@400
+  step 450/1260 loss 0.0548 dev 0.8793 best 0.8793@450
+  step 500/1260 loss 0.1325 dev 0.8814 best 0.8814@500
+  step 550/1260 loss 0.0774 dev 0.8774 best 0.8814@500
+  step 600/1260 loss 0.0008 dev 0.8641 best 0.8814@500
+  step 650/1260 loss 0.0007 dev 0.8668 best 0.8814@500
+  step 700/1260 loss 0.0011 dev 0.8636 best 0.8814@500
+  step 750/1260 loss 0.0011 dev 0.8834 best 0.8834@750
+  step 800/1260 loss 0.0015 dev 0.8738 best 0.8834@750
+  step 850/1260 loss 0.0065 dev 0.8714 best 0.8834@750
+  step 900/1260 loss 0.0091 dev 0.8735 best 0.8834@750
+  step 950/1260 loss 0.3910 dev 0.8741 best 0.8834@750
+  step 1000/1260 loss 0.0001 dev 0.8703 best 0.8834@750
+  step 1050/1260 loss 0.0000 dev 0.8688 best 0.8834@750
+[mrpc_n2000_s0_uniform_b2] dev 0.8834 eval 0.9177 params 331776 (1.000 of budget)
+Loading weights:   0%|          | 0/197 [00:00<?, ?it/s]Loading weights: 100%|██████████| 197/197 [00:00<00:00, 36041.08it/s]
+[transformers] [1mRobertaForSequenceClassification LOAD REPORT[0m from: FacebookAI/roberta-base
+Key                        | Status     | 
+---------------------------+------------+-
+lm_head.dense.bias         | UNEXPECTED | 
+lm_head.bias               | UNEXPECTED | 
+lm_head.dense.weight       | UNEXPECTED | 
+lm_head.layer_norm.bias    | UNEXPECTED | 
+lm_head.layer_norm.weight  | UNEXPECTED | 
+classifier.dense.weight    | MISSING    | 
+classifier.out_proj.bias   | MISSING    | 
+classifier.out_proj.weight | MISSING    | 
+classifier.dense.bias      | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+  step 50/1260 loss 0.6090 dev 0.7760 best 0.7760@50
+  step 100/1260 loss 0.6555 dev 0.7522 best 0.7760@50
+  step 150/1260 loss 0.3690 dev 0.8502 best 0.8502@150
+  step 200/1260 loss 0.2897 dev 0.8529 best 0.8529@200
+  step 250/1260 loss 0.4063 dev 0.8728 best 0.8728@250
+  step 300/1260 loss 0.2464 dev 0.8734 best 0.8734@300
+  step 350/1260 loss 0.1516 dev 0.8642 best 0.8734@300
+  step 400/1260 loss 0.2323 dev 0.8736 best 0.8736@400
+  step 450/1260 loss 0.0197 dev 0.8843 best 0.8843@450
+  step 500/1260 loss 0.0787 dev 0.8581 best 0.8843@450
+  step 550/1260 loss 0.0039 dev 0.8899 best 0.8899@550
+  step 600/1260 loss 0.0511 dev 0.8738 best 0.8899@550
+  step 650/1260 loss 0.1484 dev 0.8748 best 0.8899@550
+  step 700/1260 loss 0.0445 dev 0.8681 best 0.8899@550
+  step 750/1260 loss 0.0126 dev 0.8769 best 0.8899@550
+  step 800/1260 loss 0.3327 dev 0.8659 best 0.8899@550
+  step 850/1260 loss 0.0003 dev 0.8769 best 0.8899@550
+[mrpc_n2000_s1_uniform_b2] dev 0.8899 eval 0.9107 params 331776 (1.000 of budget)
+Loading weights:   0%|          | 0/197 [00:00<?, ?it/s]Loading weights: 100%|██████████| 197/197 [00:00<00:00, 35039.99it/s]
+[transformers] [1mRobertaForSequenceClassification LOAD REPORT[0m from: FacebookAI/roberta-base
+Key                        | Status     | 
+---------------------------+------------+-
+lm_head.dense.bias         | UNEXPECTED | 
+lm_head.bias               | UNEXPECTED | 
+lm_head.dense.weight       | UNEXPECTED | 
+lm_head.layer_norm.bias    | UNEXPECTED | 
+lm_head.layer_norm.weight  | UNEXPECTED | 
+classifier.dense.weight    | MISSING    | 
+classifier.out_proj.bias   | MISSING    | 
+classifier.out_proj.weight | MISSING    | 
+classifier.dense.bias      | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+  step 50/1260 loss 0.6086 dev 0.7760 best 0.7760@50
+  step 100/1260 loss 0.5042 dev 0.8124 best 0.8124@100
+  step 150/1260 loss 0.4292 dev 0.8614 best 0.8614@150
+  step 200/1260 loss 0.1124 dev 0.8762 best 0.8762@200
+  step 250/1260 loss 0.2700 dev 0.8469 best 0.8762@200
+  step 300/1260 loss 0.3469 dev 0.8741 best 0.8762@200
+  step 350/1260 loss 0.2502 dev 0.8799 best 0.8799@350
+  step 400/1260 loss 0.1699 dev 0.8744 best 0.8799@350
+  step 450/1260 loss 0.0441 dev 0.8824 best 0.8824@450
+  step 500/1260 loss 0.0114 dev 0.8724 best 0.8824@450
+  step 550/1260 loss 0.0086 dev 0.8706 best 0.8824@450
+  step 600/1260 loss 0.0012 dev 0.8681 best 0.8824@450
+  step 650/1260 loss 0.0023 dev 0.8746 best 0.8824@450
+  step 700/1260 loss 0.0093 dev 0.8733 best 0.8824@450
+  step 750/1260 loss 0.0004 dev 0.8767 best 0.8824@450
+[mrpc_n2000_s2_uniform_b2] dev 0.8824 eval 0.9062 params 331776 (1.000 of budget)
+Loading weights:   0%|          | 0/197 [00:00<?, ?it/s]Loading weights: 100%|██████████| 197/197 [00:00<00:00, 35769.61it/s]
+[transformers] [1mRobertaForSequenceClassification LOAD REPORT[0m from: FacebookAI/roberta-base
+Key                        | Status     | 
+---------------------------+------------+-
+lm_head.dense.bias         | UNEXPECTED | 
+lm_head.bias               | UNEXPECTED | 
+lm_head.dense.weight       | UNEXPECTED | 
+lm_head.layer_norm.bias    | UNEXPECTED | 
+lm_head.layer_norm.weight  | UNEXPECTED | 
+classifier.dense.weight    | MISSING    | 
+classifier.out_proj.bias   | MISSING    | 
+classifier.out_proj.weight | MISSING    | 
+classifier.dense.bias      | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+  step 50/1260 loss 0.5513 dev 0.7760 best 0.7760@50
+  step 100/1260 loss 0.6252 dev 0.8496 best 0.8496@100
+  step 150/1260 loss 0.1744 dev 0.8651 best 0.8651@150
+  step 200/1260 loss 0.0797 dev 0.8576 best 0.8651@150
+  step 250/1260 loss 0.2509 dev 0.8619 best 0.8651@150
+  step 300/1260 loss 0.7353 dev 0.8498 best 0.8651@150
+  step 350/1260 loss 0.0164 dev 0.8658 best 0.8658@350
+  step 400/1260 loss 0.0175 dev 0.8533 best 0.8658@350
+  step 450/1260 loss 0.0037 dev 0.8663 best 0.8663@450
+  step 500/1260 loss 0.0907 dev 0.8604 best 0.8663@450
+  step 550/1260 loss 0.0030 dev 0.8514 best 0.8663@450
+  step 600/1260 loss 0.0002 dev 0.8784 best 0.8784@600
+  step 650/1260 loss 0.0003 dev 0.8669 best 0.8784@600
+  step 700/1260 loss 0.0000 dev 0.8748 best 0.8784@600
+  step 750/1260 loss 0.0001 dev 0.8701 best 0.8784@600
+  step 800/1260 loss 0.0007 dev 0.8787 best 0.8787@800
+  step 850/1260 loss 0.0001 dev 0.8741 best 0.8787@800
+  step 900/1260 loss 0.0044 dev 0.8717 best 0.8787@800
+  step 950/1260 loss 0.0004 dev 0.8715 best 0.8787@800
+  step 1000/1260 loss 0.0000 dev 0.8705 best 0.8787@800
+  step 1050/1260 loss 0.0037 dev 0.8706 best 0.8787@800
+  step 1100/1260 loss 0.0000 dev 0.8738 best 0.8787@800
+[mrpc_n2000_s0_uniform_b8] dev 0.8787 eval 0.9198 params 1327104 (1.000 of budget)
+Loading weights:   0%|          | 0/197 [00:00<?, ?it/s]Loading weights: 100%|██████████| 197/197 [00:00<00:00, 37019.62it/s]
+[transformers] [1mRobertaForSequenceClassification LOAD REPORT[0m from: FacebookAI/roberta-base
+Key                        | Status     | 
+---------------------------+------------+-
+lm_head.dense.bias         | UNEXPECTED | 
+lm_head.bias               | UNEXPECTED | 
+lm_head.dense.weight       | UNEXPECTED | 
+lm_head.layer_norm.bias    | UNEXPECTED | 
+lm_head.layer_norm.weight  | UNEXPECTED | 
+classifier.dense.weight    | MISSING    | 
+classifier.out_proj.bias   | MISSING    | 
+classifier.out_proj.weight | MISSING    | 
+classifier.dense.bias      | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+  step 50/1260 loss 0.6039 dev 0.7760 best 0.7760@50
+  step 100/1260 loss 0.7103 dev 0.4739 best 0.7760@50
+  step 150/1260 loss 0.4482 dev 0.8457 best 0.8457@150
+  step 200/1260 loss 0.2716 dev 0.8636 best 0.8636@200
+  step 250/1260 loss 0.2062 dev 0.8737 best 0.8737@250
+  step 300/1260 loss 0.4470 dev 0.8612 best 0.8737@250
+  step 350/1260 loss 0.1941 dev 0.8899 best 0.8899@350
+  step 400/1260 loss 0.3783 dev 0.8742 best 0.8899@350
+  step 450/1260 loss 0.0120 dev 0.8740 best 0.8899@350
+  step 500/1260 loss 0.1129 dev 0.8724 best 0.8899@350
+  step 550/1260 loss 0.0033 dev 0.8693 best 0.8899@350
+  step 600/1260 loss 0.0040 dev 0.8608 best 0.8899@350
+  step 650/1260 loss 0.0049 dev 0.8728 best 0.8899@350
+[mrpc_n2000_s1_uniform_b8] dev 0.8899 eval 0.9016 params 1327104 (1.000 of budget)
+Loading weights:   0%|          | 0/197 [00:00<?, ?it/s]Loading weights: 100%|██████████| 197/197 [00:00<00:00, 38600.29it/s]
+[transformers] [1mRobertaForSequenceClassification LOAD REPORT[0m from: FacebookAI/roberta-base
+Key                        | Status     | 
+---------------------------+------------+-
+lm_head.dense.bias         | UNEXPECTED | 
+lm_head.bias               | UNEXPECTED | 
+lm_head.dense.weight       | UNEXPECTED | 
+lm_head.layer_norm.bias    | UNEXPECTED | 
+lm_head.layer_norm.weight  | UNEXPECTED | 
+classifier.dense.weight    | MISSING    | 
+classifier.out_proj.bias   | MISSING    | 
+classifier.out_proj.weight | MISSING    | 
+classifier.dense.bias      | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+  step 50/1260 loss 0.6122 dev 0.7760 best 0.7760@50
+  step 100/1260 loss 0.4841 dev 0.8326 best 0.8326@100
+  step 150/1260 loss 0.3281 dev 0.8775 best 0.8775@150
+  step 200/1260 loss 0.1097 dev 0.8811 best 0.8811@200
+  step 250/1260 loss 0.3125 dev 0.8677 best 0.8811@200
+  step 300/1260 loss 0.3621 dev 0.8584 best 0.8811@200
+  step 350/1260 loss 0.2956 dev 0.8899 best 0.8899@350
+  step 400/1260 loss 0.0499 dev 0.8784 best 0.8899@350
+  step 450/1260 loss 0.0017 dev 0.8790 best 0.8899@350
+  step 500/1260 loss 0.0113 dev 0.8671 best 0.8899@350
+  step 550/1260 loss 0.0001 dev 0.8752 best 0.8899@350
+  step 600/1260 loss 0.0006 dev 0.8643 best 0.8899@350
+  step 650/1260 loss 0.0335 dev 0.8750 best 0.8899@350
+[mrpc_n2000_s2_uniform_b8] dev 0.8899 eval 0.9081 params 1327104 (1.000 of budget)
+Loading weights:   0%|          | 0/197 [00:00<?, ?it/s]Loading weights: 100%|██████████| 197/197 [00:00<00:00, 34536.17it/s]
+[transformers] [1mRobertaForSequenceClassification LOAD REPORT[0m from: FacebookAI/roberta-base
+Key                        | Status     | 
+---------------------------+------------+-
+lm_head.dense.bias         | UNEXPECTED | 
+lm_head.bias               | UNEXPECTED | 
+lm_head.dense.weight       | UNEXPECTED | 
+lm_head.layer_norm.bias    | UNEXPECTED | 
+lm_head.layer_norm.weight  | UNEXPECTED | 
+classifier.dense.weight    | MISSING    | 
+classifier.out_proj.bias   | MISSING    | 
+classifier.out_proj.weight | MISSING    | 
+classifier.dense.bias      | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+  step 50/1260 loss 0.5090 dev 0.7774 best 0.7774@50
+  step 100/1260 loss 0.7451 dev 0.8083 best 0.8083@100
+  step 150/1260 loss 0.2744 dev 0.8028 best 0.8083@100
+  step 200/1260 loss 0.0820 dev 0.8667 best 0.8667@200
+  step 250/1260 loss 0.1409 dev 0.8510 best 0.8667@200
+  step 300/1260 loss 0.4536 dev 0.8644 best 0.8667@200
+  step 350/1260 loss 0.0834 dev 0.8501 best 0.8667@200
+  step 400/1260 loss 0.2542 dev 0.8567 best 0.8667@200
+  step 450/1260 loss 0.0417 dev 0.8731 best 0.8731@450
+  step 500/1260 loss 0.1953 dev 0.8637 best 0.8731@450
+  step 550/1260 loss 0.0107 dev 0.8549 best 0.8731@450
+  step 600/1260 loss 0.0075 dev 0.8562 best 0.8731@450
+  step 650/1260 loss 0.0017 dev 0.8727 best 0.8731@450
+  step 700/1260 loss 0.0007 dev 0.8688 best 0.8731@450
+  step 750/1260 loss 0.0002 dev 0.8715 best 0.8731@450
+[mrpc_n2000_s0_uniform_b32] dev 0.8731 eval 0.9059 params 5308416 (1.000 of budget)
+Loading weights:   0%|          | 0/197 [00:00<?, ?it/s]Loading weights: 100%|██████████| 197/197 [00:00<00:00, 36214.84it/s]
+[transformers] [1mRobertaForSequenceClassification LOAD REPORT[0m from: FacebookAI/roberta-base
+Key                        | Status     | 
+---------------------------+------------+-
+lm_head.dense.bias         | UNEXPECTED | 
+lm_head.bias               | UNEXPECTED | 
+lm_head.dense.weight       | UNEXPECTED | 
+lm_head.layer_norm.bias    | UNEXPECTED | 
+lm_head.layer_norm.weight  | UNEXPECTED | 
+classifier.dense.weight    | MISSING    | 
+classifier.out_proj.bias   | MISSING    | 
+classifier.out_proj.weight | MISSING    | 
+classifier.dense.bias      | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+  step 50/1260 loss 0.5601 dev 0.7760 best 0.7760@50
+  step 100/1260 loss 0.6569 dev 0.7224 best 0.7760@50
+  step 150/1260 loss 0.4525 dev 0.8362 best 0.8362@150
+  step 200/1260 loss 0.1913 dev 0.8784 best 0.8784@200
+  step 250/1260 loss 0.2870 dev 0.8739 best 0.8784@200
+  step 300/1260 loss 0.4013 dev 0.8435 best 0.8784@200
+  step 350/1260 loss 0.2589 dev 0.8602 best 0.8784@200
+  step 400/1260 loss 0.0112 dev 0.8648 best 0.8784@200
+  step 450/1260 loss 0.0657 dev 0.8659 best 0.8784@200
+  step 500/1260 loss 0.4010 dev 0.8397 best 0.8784@200
+[mrpc_n2000_s1_uniform_b32] dev 0.8784 eval 0.9049 params 5308416 (1.000 of budget)
+Loading weights:   0%|          | 0/197 [00:00<?, ?it/s]Loading weights: 100%|██████████| 197/197 [00:00<00:00, 34060.67it/s]
+[transformers] [1mRobertaForSequenceClassification LOAD REPORT[0m from: FacebookAI/roberta-base
+Key                        | Status     | 
+---------------------------+------------+-
+lm_head.dense.bias         | UNEXPECTED | 
+lm_head.bias               | UNEXPECTED | 
+lm_head.dense.weight       | UNEXPECTED | 
+lm_head.layer_norm.bias    | UNEXPECTED | 
+lm_head.layer_norm.weight  | UNEXPECTED | 
+classifier.dense.weight    | MISSING    | 
+classifier.out_proj.bias   | MISSING    | 
+classifier.out_proj.weight | MISSING    | 
+classifier.dense.bias      | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+  step 50/1260 loss 0.6420 dev 0.7760 best 0.7760@50
+  step 100/1260 loss 0.4605 dev 0.8132 best 0.8132@100
+  step 150/1260 loss 0.2955 dev 0.8690 best 0.8690@150
+  step 200/1260 loss 0.0654 dev 0.8787 best 0.8787@200
+  step 250/1260 loss 0.1092 dev 0.8610 best 0.8787@200
+  step 300/1260 loss 0.0489 dev 0.8471 best 0.8787@200
+  step 350/1260 loss 0.1018 dev 0.8758 best 0.8787@200
+  step 400/1260 loss 0.0260 dev 0.8760 best 0.8787@200
+  step 450/1260 loss 0.0662 dev 0.8682 best 0.8787@200
+  step 500/1260 loss 0.0009 dev 0.8535 best 0.8787@200
+[mrpc_n2000_s2_uniform_b32] dev 0.8787 eval 0.9214 params 5308416 (1.000 of budget)
+Loading weights:   0%|          | 0/197 [00:00<?, ?it/s]Loading weights: 100%|██████████| 197/197 [00:00<00:00, 36522.18it/s]
+[transformers] [1mRobertaForSequenceClassification LOAD REPORT[0m from: FacebookAI/roberta-base
+Key                        | Status     | 
+---------------------------+------------+-
+lm_head.dense.bias         | UNEXPECTED | 
+lm_head.bias               | UNEXPECTED | 
+lm_head.dense.weight       | UNEXPECTED | 
+lm_head.layer_norm.bias    | UNEXPECTED | 
+lm_head.layer_norm.weight  | UNEXPECTED | 
+classifier.dense.weight    | MISSING    | 
+classifier.out_proj.bias   | MISSING    | 
+classifier.out_proj.weight | MISSING    | 
+classifier.dense.bias      | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+  step 50/1260 loss 0.4612 dev 0.7943 best 0.7943@50
+  step 100/1260 loss 0.6024 dev 0.8530 best 0.8530@100
+  step 150/1260 loss 0.1861 dev 0.8771 best 0.8771@150
+  step 200/1260 loss 0.2160 dev 0.8589 best 0.8771@150
+  step 250/1260 loss 0.0975 dev 0.8624 best 0.8771@150
+  step 300/1260 loss 0.4208 dev 0.8638 best 0.8771@150
+  step 350/1260 loss 0.0594 dev 0.8555 best 0.8771@150
+  step 400/1260 loss 0.0010 dev 0.8493 best 0.8771@150
+  step 450/1260 loss 0.1510 dev 0.8629 best 0.8771@150
+[mrpc_n2000_s0_uniform_b128] dev 0.8771 eval 0.9000 params 21233664 (1.000 of budget)
+Loading weights:   0%|          | 0/197 [00:00<?, ?it/s]Loading weights: 100%|██████████| 197/197 [00:00<00:00, 36130.91it/s]
+[transformers] [1mRobertaForSequenceClassification LOAD REPORT[0m from: FacebookAI/roberta-base
+Key                        | Status     | 
+---------------------------+------------+-
+lm_head.dense.bias         | UNEXPECTED | 
+lm_head.bias               | UNEXPECTED | 
+lm_head.dense.weight       | UNEXPECTED | 
+lm_head.layer_norm.bias    | UNEXPECTED | 
+lm_head.layer_norm.weight  | UNEXPECTED | 
+classifier.dense.weight    | MISSING    | 
+classifier.out_proj.bias   | MISSING    | 
+classifier.out_proj.weight | MISSING    | 
+classifier.dense.bias      | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+  step 50/1260 loss 0.5498 dev 0.7927 best 0.7927@50
+  step 100/1260 loss 0.5374 dev 0.8102 best 0.8102@100
+  step 150/1260 loss 0.5271 dev 0.8291 best 0.8291@150
+  step 200/1260 loss 0.3917 dev 0.8227 best 0.8291@150
+  step 250/1260 loss 0.2242 dev 0.8444 best 0.8444@250
+  step 300/1260 loss 0.3983 dev 0.8514 best 0.8514@300
+  step 350/1260 loss 0.1836 dev 0.8585 best 0.8585@350
+  step 400/1260 loss 0.0427 dev 0.8644 best 0.8644@400
+  step 450/1260 loss 0.0175 dev 0.8628 best 0.8644@400
+  step 500/1260 loss 0.0044 dev 0.8549 best 0.8644@400
+  step 550/1260 loss 0.0022 dev 0.8540 best 0.8644@400
+  step 600/1260 loss 0.0007 dev 0.8544 best 0.8644@400
+  step 650/1260 loss 0.0011 dev 0.8411 best 0.8644@400
+  step 700/1260 loss 0.0005 dev 0.8397 best 0.8644@400
+[mrpc_n2000_s1_uniform_b128] dev 0.8644 eval 0.8973 params 21233664 (1.000 of budget)
+Loading weights:   0%|          | 0/197 [00:00<?, ?it/s]Loading weights: 100%|██████████| 197/197 [00:00<00:00, 34038.22it/s]
+[transformers] [1mRobertaForSequenceClassification LOAD REPORT[0m from: FacebookAI/roberta-base
+Key                        | Status     | 
+---------------------------+------------+-
+lm_head.dense.bias         | UNEXPECTED | 
+lm_head.bias               | UNEXPECTED | 
+lm_head.dense.weight       | UNEXPECTED | 
+lm_head.layer_norm.bias    | UNEXPECTED | 
+lm_head.layer_norm.weight  | UNEXPECTED | 
+classifier.dense.weight    | MISSING    | 
+classifier.out_proj.bias   | MISSING    | 
+classifier.out_proj.weight | MISSING    | 
+classifier.dense.bias      | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+  step 50/1260 loss 0.6585 dev 0.7917 best 0.7917@50
+  step 100/1260 loss 0.4668 dev 0.8440 best 0.8440@100
+  step 150/1260 loss 0.3939 dev 0.8567 best 0.8567@150
+  step 200/1260 loss 0.2268 dev 0.8713 best 0.8713@200
+  step 250/1260 loss 0.0470 dev 0.8633 best 0.8713@200
+  step 300/1260 loss 0.3199 dev 0.8567 best 0.8713@200
+  step 350/1260 loss 0.2458 dev 0.8692 best 0.8713@200
+  step 400/1260 loss 0.0232 dev 0.8581 best 0.8713@200
+  step 450/1260 loss 0.2318 dev 0.8576 best 0.8713@200
+  step 500/1260 loss 0.0156 dev 0.8519 best 0.8713@200
+[mrpc_n2000_s2_uniform_b128] dev 0.8713 eval 0.9031 params 21233664 (1.000 of budget)

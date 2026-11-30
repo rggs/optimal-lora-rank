@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# large pilot caches; CSVs and PNGs in results/ are kept
+results/**/spectra/
+results/**/ranks/

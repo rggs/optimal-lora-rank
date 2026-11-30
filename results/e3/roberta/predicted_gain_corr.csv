@@ -1,0 +1,25 @@
+spectrum,predictor,target,kind,settings,r,p_perm
+s_ft,log F_ratio,ce_gain,pearson,27,-0.3692569863199447,0.0612
+s_ft,log F_ratio,ce_gain,spearman,27,-0.4188034188034188,0.0335
+s_ft,log F_ratio,score_gain,pearson,27,0.05112287638571187,0.7954
+s_ft,log F_ratio,score_gain,spearman,27,0.2026862026862027,0.3084
+s_ft,log tail_ratio,ce_gain,pearson,27,-0.028611133184415303,0.8864
+s_ft,log tail_ratio,ce_gain,spearman,27,-0.020146520146520144,0.9227
+s_ft,log tail_ratio,score_gain,pearson,27,-0.15614209137670793,0.4565
+s_ft,log tail_ratio,score_gain,spearman,27,-0.2802197802197802,0.1589
+s_raw,log F_ratio,ce_gain,pearson,27,0.08873195740391879,0.6302
+s_raw,log F_ratio,ce_gain,spearman,27,0.15323565323565325,0.4516
+s_raw,log F_ratio,score_gain,pearson,27,0.08801310084301231,0.6724
+s_raw,log F_ratio,score_gain,spearman,27,0.0641025641025641,0.754
+s_raw,log tail_ratio,ce_gain,pearson,27,-0.4017984825988358,0.035
+s_raw,log tail_ratio,ce_gain,spearman,27,-0.33333333333333326,0.0904
+s_raw,log tail_ratio,score_gain,pearson,27,-0.13638836605654847,0.5077
+s_raw,log tail_ratio,score_gain,spearman,27,-0.09035409035409035,0.6583
+pooled,log F_ratio,ce_gain,pearson,54,-0.19061242004569853,0.1639
+pooled,log F_ratio,ce_gain,spearman,54,-0.1945873832666285,0.1579
+pooled,log F_ratio,score_gain,pearson,54,-0.011076568720114687,0.9381
+pooled,log F_ratio,score_gain,spearman,54,0.09228306239645133,0.5094
+pooled,log tail_ratio,ce_gain,pearson,54,-0.04586694679698809,0.7506
+pooled,log tail_ratio,ce_gain,spearman,54,-0.10432628168477223,0.455
+pooled,log tail_ratio,score_gain,pearson,54,-0.21026712186383775,0.1252
+pooled,log tail_ratio,score_gain,spearman,54,-0.22195963334759858,0.1101

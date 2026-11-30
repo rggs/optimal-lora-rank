@@ -1,0 +1,58 @@
+# E3: real LoRA on roberta-base (GLUE). Fits comfortably in 16 GB (fp32 weights, bf16 autocast).
+out_dir: results/e3/roberta
+model_name: FacebookAI/roberta-base
+family: roberta                 # target modules: query, key, value, attention.output.dense, intermediate.dense, output.dense
+tasks: [sst2, mrpc, qnli]
+ns: [500, 2000, 8000]           # MRPC has 3,668 train examples: its n=8000 is capped at 3,168 (n_actual in CSVs)
+seeds: [0, 1, 2]
+data_seed: 0                    # fixed subsample per n (nested across n); seeds vary init and data order
+dev_size: 500                   # early-stopping dev set, carved from the train split, disjoint from the n examples
+eval_size: null                 # report on the full GLUE validation split
+max_len: 128
+
+train:                          # one recipe for every method (checkpoint = lowest dev cross-entropy)
+  batch_size: 32
+  eval_batch_size: 128
+  max_epochs: 20
+  min_steps: 300
+  max_steps: 3000
+  warmup_ratio: 0.06
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  eval_every: 50
+  patience: 6                   # evaluations without dev cross-entropy improvement before stopping
+  collapse_margin: 0.02         # collapsed: dev accuracy ≤ majority rate + margin at the first eval past T/2
+
+pilot:                          # full fine-tune pilot (Prop. B4), one per (task, n), seed 0
+  seed: 0
+  lr: 2.0e-5
+  grad_weighting_power: -0.5    # gradient proxy uses s(G Σ̂^{-1/2}); see README
+  sigma_damp: 1.0e-4            # Σ̂ + εI with ε = sigma_damp · tr(Σ̂)/d; condition numbers → sigma.csv
+  fit_range: [1, 32]            # power law fit on the top-32 singular values
+
+lora:
+  lr: null                      # null → use <out_dir>/lr.json written by `--stage lr`
+  adalora_lr: null              # null → <out_dir>/adalora_lr.json (AdaLoRA is tuned once too: its E starts at 0
+                                # and it trains far slower at the LoRA LR)
+  lr_grid: [5.0e-5, 1.0e-4, 2.0e-4, 3.0e-4]
+  adalora_lr_grid: [5.0e-4, 1.0e-3, 2.0e-3, 3.0e-3]   # the LoRA grid ×10 (AdaLoRA's E starts at 0)
+  # each family tuned separately on SST-2 only (QNLI/MRPC never used for tuning); every rank × seed is run,
+  # an LR with any collapsed run is disqualified, then the highest mean dev score wins (no grid extension)
+  lr_tune: {task: sst2, n: 2000, ranks: [2, 8, 128], seeds: [0, 1, 2]}   # ranks = AdaLoRA budget ranks
+  lora_alpha: 16
+  scaling: rslora               # update scale lora_alpha/√r_ℓ for every method (AdaLoRA: lora_alpha/√init_r);
+                                # alternatives: standard (alpha/r), proportional (alpha_ℓ = alpha_over_r·r_ℓ)
+  alpha_over_r: 2
+  lora_dropout: 0.1
+  adalora: {init_r_factor: 2.0, tinit_frac: 0.1, tfinal_frac: 0.2, deltaT: 10, orth_reg_weight: 0.1,
+            budget_tol: 0.02, max_search: 6}   # triplet budget searched so params are within ±2% of P
+
+budget_ranks: [8, 2, 32]       # budgets P = r × Σ_l w_l (parameter count of uniform rank r); 8 runs first
+methods: [uniform, pilot_greedy, pilot_greedy_raw, grad_greedy, grad_greedy_raw, adalora, adalora_ranks]
+# adalora_ranks: AdaLoRA's final per-module ranks (same task, n, seed, budget) trained as plain rsLoRA at the LoRA LR
+analysis: {overlap_ks: [1, 4, 8, 16, 32],   # top-k left-singular-subspace overlaps, raw vs weighted
+           grad_damps: [1.0e-4, 1.0e-3, 1.0e-2]}   # ε/(tr Σ̂/d) values for the G·Σ̂^{-1/2} sensitivity check
+sweep_ranks: [1, 2, 4, 8, 16, 32, 64, 128]
+stability_ns: [8000]
+rank_prediction:
+  calibrate: {task: sst2, n: 2000}   # τ in the Part A rule is fit here once, then tested elsewhere

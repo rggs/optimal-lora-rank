@@ -1,0 +1,122 @@
+{
+  "out_dir": "/tmp/claude-1000/-home-rgswope-workspace-optimal-lora-rank/0c18618e-c86d-443c-a82d-a0bc029798a8/scratchpad/lrdiag/lr1e-4",
+  "model_name": "FacebookAI/roberta-base",
+  "family": "roberta",
+  "tasks": [
+    "qnli",
+    "mrpc"
+  ],
+  "ns": [
+    2000
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "data_seed": 0,
+  "dev_size": 500,
+  "eval_size": null,
+  "max_len": 128,
+  "train": {
+    "batch_size": 32,
+    "eval_batch_size": 128,
+    "max_epochs": 20,
+    "min_steps": 300,
+    "max_steps": 3000,
+    "warmup_ratio": 0.06,
+    "weight_decay": 0.01,
+    "max_grad_norm": 1.0,
+    "eval_every": 50,
+    "patience": 6
+  },
+  "pilot": {
+    "seed": 0,
+    "lr": 2e-05,
+    "grad_weighting_power": -0.5,
+    "sigma_damp": 0.0001,
+    "fit_range": [
+      1,
+      32
+    ]
+  },
+  "lora": {
+    "lr": "1e-4",
+    "adalora_lr": null,
+    "lr_grid": [
+      5e-05,
+      0.0001,
+      0.0002,
+      0.0005,
+      0.001
+    ],
+    "adalora_lr_grid": [
+      0.0002,
+      0.0005,
+      0.001,
+      0.002,
+      0.005
+    ],
+    "lr_tune": {
+      "task": "sst2",
+      "n": 2000,
+      "rank": 8,
+      "seed": 0
+    },
+    "lora_alpha": 16,
+    "scaling": "rslora",
+    "alpha_over_r": 2,
+    "lora_dropout": 0.1,
+    "adalora": {
+      "init_r_factor": 2.0,
+      "tinit_frac": 0.1,
+      "tfinal_frac": 0.2,
+      "deltaT": 10,
+      "orth_reg_weight": 0.1,
+      "budget_tol": 0.02,
+      "max_search": 6
+    }
+  },
+  "budget_ranks": [
+    8,
+    2,
+    32
+  ],
+  "methods": [
+    "uniform",
+    "pilot_greedy",
+    "pilot_greedy_raw",
+    "grad_greedy",
+    "grad_greedy_raw",
+    "adalora"
+  ],
+  "analysis": {
+    "overlap_ks": [
+      1,
+      4,
+      8,
+      16,
+      32
+    ],
+    "grad_damps": [
+      0.0001,
+      0.001,
+      0.01
+    ]
+  },
+  "sweep_ranks": [
+    2,
+    8,
+    32,
+    128
+  ],
+  "stability_ns": [
+    8000
+  ],
+  "rank_prediction": {
+    "calibrate": {
+      "task": "sst2",
+      "n": 2000
+    }
+  }
+}

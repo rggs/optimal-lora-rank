@@ -1,0 +1,54 @@
+# E3 (optional, if compute allows): Qwen2.5-0.5B on GSM8K, causal LM loss on the answer tokens.
+# Memory: full-FT pilot ≈ 8 GB (fp32 weights + grads + AdamW) + activations with gradient checkpointing.
+out_dir: results/e3/qwen
+model_name: Qwen/Qwen2.5-0.5B
+family: qwen                    # q/k/v/o_proj, gate/up/down_proj (24 layers × 7 = 168 modules)
+gradient_checkpointing: true
+tasks: [gsm8k]
+ns: [500, 2000, 8000]           # GSM8K has 7,473 train examples: n=8000 is capped at 7,173
+seeds: [0, 1, 2]
+data_seed: 0
+dev_size: 300
+eval_size: 500                  # subset of the GSM8K test split; metric is answer-token loss (score = -loss)
+max_len: 384
+
+train:
+  batch_size: 8
+  eval_batch_size: 16
+  max_epochs: 5
+  min_steps: 200
+  max_steps: 2000
+  warmup_ratio: 0.06
+  weight_decay: 0.0
+  max_grad_norm: 1.0
+  eval_every: 50
+  patience: 5
+
+pilot:
+  seed: 0
+  lr: 1.0e-5
+  grad_weighting_power: -0.5
+  sigma_damp: 1.0e-4            # Σ̂ + εI with ε = sigma_damp · tr(Σ̂)/d; condition numbers → sigma.csv
+  fit_range: [1, 32]
+
+lora:
+  lr: null
+  lr_grid: [5.0e-5, 1.0e-4, 2.0e-4, 5.0e-4, 1.0e-3]
+  adalora_lr_grid: [1.0e-4, 2.0e-4, 5.0e-4, 1.0e-3, 2.0e-3]
+  lr_tune: {task: gsm8k, n: 2000, ranks: [2, 8, 128], seeds: [0, 1, 2]}
+  lora_alpha: 16
+  scaling: rslora               # update scale lora_alpha/√r_ℓ for every method (AdaLoRA: lora_alpha/√init_r);
+                                # alternatives: standard (alpha/r), proportional (alpha_ℓ = alpha_over_r·r_ℓ)
+  alpha_over_r: 2
+  lora_dropout: 0.05
+  adalora: {init_r_factor: 2.0, tinit_frac: 0.1, tfinal_frac: 0.2, deltaT: 10, orth_reg_weight: 0.1,
+            budget_tol: 0.02, max_search: 6}   # triplet budget searched so params are within ±2% of P
+
+budget_ranks: [8]
+methods: [uniform, pilot_greedy, pilot_greedy_raw, grad_greedy, grad_greedy_raw, adalora]
+analysis: {overlap_ks: [1, 4, 8, 16, 32],   # top-k left-singular-subspace overlaps, raw vs weighted
+           grad_damps: [1.0e-4, 1.0e-3, 1.0e-2]}   # ε/(tr Σ̂/d) values for the G·Σ̂^{-1/2} sensitivity check
+sweep_ranks: [1, 2, 4, 8, 16, 32, 64, 128]
+stability_ns: [8000]
+rank_prediction:
+  calibrate: {task: gsm8k, n: 2000}

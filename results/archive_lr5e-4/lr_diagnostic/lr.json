@@ -1,0 +1,12 @@
+{
+  "lr": 0.0005,
+  "dev_best": 0.926,
+  "tuned_on": {
+    "task": "sst2",
+    "n": 2000,
+    "rank": 8,
+    "seed": 0
+  },
+  "scaling": "rslora",
+  "lora_alpha": 16
+}

@@ -1,0 +1,28 @@
+[project]
+name = "optimal-lora-rank"
+version = "0.1.0"
+description = "Experiments on choosing LoRA ranks from weighted spectra"
+readme = "README.md"
+authors = [
+    { name = "Ryan Swope", email = "rgswope@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "datasets>=5.2.0",
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "pandas>=3.1.1",
+    "peft>=0.22.0",
+    "pyyaml>=6.0.4",
+    "torch>=2.15.0",
+    "transformers>=5.24.1",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

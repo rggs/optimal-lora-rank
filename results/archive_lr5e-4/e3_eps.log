@@ -1,0 +1,48 @@
+=== stage eps
+
+[eps] sst2 n=500 done
+
+[eps] sst2 n=2000 done
+
+[eps] sst2 n=8000 done
+
+[eps] mrpc n=500 done
+
+[eps] mrpc n=2000 done
+
+[eps] mrpc n=8000 done
+
+[eps] qnli n=500 done
+
+[eps] qnli n=2000 done
+
+[eps] qnli n=8000 done
+                               param_overlap        rank_corr        frac_modules_changed       
+                                        mean    min      mean    min                 mean    min
+budget_rank damp_a damp_b                                                                       
+2           0.0001 0.001               0.992  0.986     0.998  0.991                0.029  0.000
+                   0.01                0.973  0.928     0.992  0.972                0.083  0.028
+                   pilot_cache         0.999  0.998     1.000  1.000                0.000  0.000
+            0.0010 0.01                0.980  0.928     0.995  0.972                0.060  0.000
+                   pilot_cache         0.992  0.986     0.998  0.991                0.029  0.000
+            0.0100 pilot_cache         0.973  0.928     0.992  0.972                0.083  0.028
+8           0.0001 0.001               0.995  0.988     0.999  0.997                0.065  0.000
+                   0.01                0.977  0.954     0.993  0.981                0.211  0.083
+                   pilot_cache         1.000  0.999     1.000  1.000                0.000  0.000
+            0.0010 0.01                0.981  0.965     0.995  0.985                0.190  0.083
+                   pilot_cache         0.995  0.988     0.999  0.997                0.065  0.000
+            0.0100 pilot_cache         0.977  0.954     0.993  0.981                0.211  0.083
+32          0.0001 0.001               0.994  0.990     0.999  0.998                0.221  0.125
+                   0.01                0.977  0.961     0.995  0.989                0.420  0.333
+                   pilot_cache         1.000  1.000     1.000  1.000                0.000  0.000
+            0.0010 0.01                0.982  0.970     0.997  0.991                0.381  0.333
+                   pilot_cache         0.994  0.990     0.999  0.998                0.221  0.125
+            0.0100 pilot_cache         0.977  0.961     0.995  0.989                0.420  0.333
+                        top1_frac  top5_frac  top5_over_uniform
+type                                                           
+attention.output.dense      0.306      0.403             61.885
+attention.self.key          0.705      0.771            118.445
+attention.self.query        0.705      0.771            118.445
+attention.self.value        0.705      0.771            118.445
+intermediate.dense          0.723      0.785            120.548
+output.dense                0.255      0.499            306.739

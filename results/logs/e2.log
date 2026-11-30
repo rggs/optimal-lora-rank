@@ -1,0 +1,60 @@
+seed=0 n=1000 P=10% uniform=42.110 oracle_greedy=30.830 envelope=30.830 pilot_greedy=31.095 pilot_debiased_naive=31.095 pilot_debiased=31.095 pilot_debiased_stop=31.095 random=33.327
+seed=0 n=1000 P=25% uniform=32.537 oracle_greedy=23.455 envelope=23.455 pilot_greedy=24.028 pilot_debiased_naive=24.028 pilot_debiased=24.517 pilot_debiased_stop=24.517 random=98.039
+seed=0 n=1000 P=50% uniform=42.401 oracle_greedy=30.172 envelope=30.415 pilot_greedy=39.141 pilot_debiased_naive=39.359 pilot_debiased=39.141 pilot_debiased_stop=24.517 random=35.655
+seed=0 n=4000 P=10% uniform=34.962 oracle_greedy=26.020 envelope=26.020 pilot_greedy=26.020 pilot_debiased_naive=26.020 pilot_debiased=26.020 pilot_debiased_stop=26.020 random=72.050
+seed=0 n=4000 P=25% uniform=18.357 oracle_greedy=12.516 envelope=12.516 pilot_greedy=12.511 pilot_debiased_naive=12.511 pilot_debiased=12.511 pilot_debiased_stop=12.511 random=19.297
+seed=0 n=4000 P=50% uniform=12.171 oracle_greedy=7.484 envelope=7.479 pilot_greedy=7.740 pilot_debiased_naive=7.866 pilot_debiased=7.999 pilot_debiased_stop=7.999 random=46.311
+seed=0 n=16000 P=10% uniform=33.824 oracle_greedy=25.061 envelope=25.061 pilot_greedy=25.184 pilot_debiased_naive=25.184 pilot_debiased=25.184 pilot_debiased_stop=25.184 random=130.355
+seed=0 n=16000 P=25% uniform=15.959 oracle_greedy=10.541 envelope=10.541 pilot_greedy=10.452 pilot_debiased_naive=10.452 pilot_debiased=10.452 pilot_debiased_stop=10.452 random=28.966
+seed=0 n=16000 P=50% uniform=7.501 oracle_greedy=3.964 envelope=3.963 pilot_greedy=3.971 pilot_debiased_naive=3.971 pilot_debiased=3.971 pilot_debiased_stop=3.971 random=21.829
+seed=1 n=1000 P=10% uniform=42.121 oracle_greedy=30.786 envelope=30.786 pilot_greedy=30.838 pilot_debiased_naive=30.838 pilot_debiased=30.838 pilot_debiased_stop=30.838 random=164.161
+seed=1 n=1000 P=25% uniform=33.019 oracle_greedy=23.707 envelope=23.707 pilot_greedy=23.870 pilot_debiased_naive=23.870 pilot_debiased=23.844 pilot_debiased_stop=23.933 random=66.210
+seed=1 n=1000 P=50% uniform=42.507 oracle_greedy=30.544 envelope=30.762 pilot_greedy=40.289 pilot_debiased_naive=40.309 pilot_debiased=40.289 pilot_debiased_stop=23.937 random=31.649
+seed=1 n=4000 P=10% uniform=34.963 oracle_greedy=25.955 envelope=25.955 pilot_greedy=25.955 pilot_debiased_naive=25.955 pilot_debiased=25.955 pilot_debiased_stop=25.955 random=49.427
+seed=1 n=4000 P=25% uniform=18.295 oracle_greedy=12.442 envelope=12.442 pilot_greedy=12.361 pilot_debiased_naive=12.361 pilot_debiased=12.361 pilot_debiased_stop=12.361 random=66.488
+seed=1 n=4000 P=50% uniform=12.177 oracle_greedy=7.456 envelope=7.455 pilot_greedy=7.778 pilot_debiased_naive=7.903 pilot_debiased=7.858 pilot_debiased_stop=7.858 random=38.226
+seed=1 n=16000 P=10% uniform=33.801 oracle_greedy=25.058 envelope=25.058 pilot_greedy=25.058 pilot_debiased_naive=25.058 pilot_debiased=25.058 pilot_debiased_stop=25.058 random=31.681
+seed=1 n=16000 P=25% uniform=15.973 oracle_greedy=10.536 envelope=10.536 pilot_greedy=10.536 pilot_debiased_naive=10.536 pilot_debiased=10.536 pilot_debiased_stop=10.536 random=14.353
+seed=1 n=16000 P=50% uniform=7.509 oracle_greedy=3.970 envelope=3.966 pilot_greedy=3.990 pilot_debiased_naive=3.990 pilot_debiased=3.990 pilot_debiased_stop=3.990 random=5.922
+seed=2 n=1000 P=10% uniform=41.685 oracle_greedy=30.837 envelope=30.837 pilot_greedy=30.942 pilot_debiased_naive=30.942 pilot_debiased=30.942 pilot_debiased_stop=30.942 random=185.025
+seed=2 n=1000 P=25% uniform=33.456 oracle_greedy=23.601 envelope=23.601 pilot_greedy=24.384 pilot_debiased_naive=24.384 pilot_debiased=25.113 pilot_debiased_stop=24.910 random=32.489
+seed=2 n=1000 P=50% uniform=42.507 oracle_greedy=30.305 envelope=30.512 pilot_greedy=38.240 pilot_debiased_naive=38.709 pilot_debiased=38.240 pilot_debiased_stop=24.910 random=45.322
+seed=2 n=4000 P=10% uniform=34.982 oracle_greedy=26.019 envelope=26.019 pilot_greedy=26.127 pilot_debiased_naive=26.127 pilot_debiased=26.127 pilot_debiased_stop=26.127 random=40.325
+seed=2 n=4000 P=25% uniform=18.366 oracle_greedy=12.463 envelope=12.463 pilot_greedy=12.463 pilot_debiased_naive=12.463 pilot_debiased=12.463 pilot_debiased_stop=12.463 random=65.047
+seed=2 n=4000 P=50% uniform=12.139 oracle_greedy=7.647 envelope=7.658 pilot_greedy=8.073 pilot_debiased_naive=8.059 pilot_debiased=8.059 pilot_debiased_stop=8.059 random=10.589
+seed=2 n=16000 P=10% uniform=33.804 oracle_greedy=25.060 envelope=25.060 pilot_greedy=25.060 pilot_debiased_naive=25.060 pilot_debiased=25.060 pilot_debiased_stop=25.060 random=29.426
+seed=2 n=16000 P=25% uniform=15.973 oracle_greedy=10.537 envelope=10.537 pilot_greedy=10.537 pilot_debiased_naive=10.537 pilot_debiased=10.537 pilot_debiased_stop=10.537 random=25.801
+seed=2 n=16000 P=50% uniform=7.495 oracle_greedy=3.964 envelope=3.949 pilot_greedy=3.962 pilot_debiased_naive=3.962 pilot_debiased=3.962 pilot_debiased_stop=3.962 random=14.378
+seed=3 n=1000 P=10% uniform=41.835 oracle_greedy=30.761 envelope=30.761 pilot_greedy=30.761 pilot_debiased_naive=30.761 pilot_debiased=30.908 pilot_debiased_stop=30.908 random=89.397
+seed=3 n=1000 P=25% uniform=32.574 oracle_greedy=23.203 envelope=23.203 pilot_greedy=24.611 pilot_debiased_naive=24.611 pilot_debiased=24.132 pilot_debiased_stop=23.822 random=36.201
+seed=3 n=1000 P=50% uniform=42.241 oracle_greedy=29.670 envelope=29.979 pilot_greedy=38.556 pilot_debiased_naive=38.651 pilot_debiased=38.556 pilot_debiased_stop=23.822 random=35.626
+seed=3 n=4000 P=10% uniform=34.969 oracle_greedy=26.051 envelope=26.051 pilot_greedy=26.051 pilot_debiased_naive=26.051 pilot_debiased=26.051 pilot_debiased_stop=26.051 random=58.712
+seed=3 n=4000 P=25% uniform=18.353 oracle_greedy=12.542 envelope=12.542 pilot_greedy=12.542 pilot_debiased_naive=12.542 pilot_debiased=12.542 pilot_debiased_stop=12.542 random=136.993
+seed=3 n=4000 P=50% uniform=12.212 oracle_greedy=7.633 envelope=7.614 pilot_greedy=8.099 pilot_debiased_naive=8.099 pilot_debiased=8.157 pilot_debiased_stop=8.157 random=9.764
+seed=3 n=16000 P=10% uniform=33.788 oracle_greedy=25.026 envelope=25.026 pilot_greedy=25.026 pilot_debiased_naive=25.026 pilot_debiased=25.026 pilot_debiased_stop=25.026 random=82.700
+seed=3 n=16000 P=25% uniform=15.956 oracle_greedy=10.509 envelope=10.509 pilot_greedy=10.509 pilot_debiased_naive=10.509 pilot_debiased=10.509 pilot_debiased_stop=10.509 random=33.209
+seed=3 n=16000 P=50% uniform=7.481 oracle_greedy=3.928 envelope=3.922 pilot_greedy=3.935 pilot_debiased_naive=3.935 pilot_debiased=3.935 pilot_debiased_stop=3.935 random=60.422
+seed=4 n=1000 P=10% uniform=42.381 oracle_greedy=30.917 envelope=30.917 pilot_greedy=30.969 pilot_debiased_naive=30.969 pilot_debiased=30.969 pilot_debiased_stop=30.969 random=75.248
+seed=4 n=1000 P=25% uniform=32.495 oracle_greedy=22.998 envelope=22.998 pilot_greedy=24.531 pilot_debiased_naive=24.794 pilot_debiased=24.794 pilot_debiased_stop=24.168 random=106.083
+seed=4 n=1000 P=50% uniform=43.551 oracle_greedy=30.295 envelope=30.568 pilot_greedy=39.851 pilot_debiased_naive=39.851 pilot_debiased=39.851 pilot_debiased_stop=24.168 random=30.882
+seed=4 n=4000 P=10% uniform=34.933 oracle_greedy=26.057 envelope=26.057 pilot_greedy=26.182 pilot_debiased_naive=26.182 pilot_debiased=26.182 pilot_debiased_stop=26.182 random=143.427
+seed=4 n=4000 P=25% uniform=18.302 oracle_greedy=12.510 envelope=12.510 pilot_greedy=12.446 pilot_debiased_naive=12.446 pilot_debiased=12.446 pilot_debiased_stop=12.446 random=56.832
+seed=4 n=4000 P=50% uniform=12.200 oracle_greedy=7.561 envelope=7.576 pilot_greedy=7.925 pilot_debiased_naive=7.962 pilot_debiased=7.876 pilot_debiased_stop=7.876 random=19.554
+seed=4 n=16000 P=10% uniform=33.818 oracle_greedy=25.063 envelope=25.063 pilot_greedy=25.063 pilot_debiased_naive=25.063 pilot_debiased=25.063 pilot_debiased_stop=25.063 random=35.815
+seed=4 n=16000 P=25% uniform=15.987 oracle_greedy=10.522 envelope=10.522 pilot_greedy=10.522 pilot_debiased_naive=10.522 pilot_debiased=10.522 pilot_debiased_stop=10.522 random=18.006
+seed=4 n=16000 P=50% uniform=7.499 oracle_greedy=3.925 envelope=3.913 pilot_greedy=3.925 pilot_debiased_naive=3.925 pilot_debiased=3.925 pilot_debiased_stop=3.925 random=13.103
+h=1: B2=1.000 exact discrete=1.000 measured=1.000 ranks*=8|8|8|8|8|8 boundary: none
+h=2: B2=1.011 exact discrete=1.011 measured=1.011 ranks*=10|6|8|7|9|8 boundary: none
+h=4: B2=1.045 exact discrete=1.051 measured=1.048 ranks*=11|6|9|6|10|7 boundary: none
+h=8: B2=1.101 exact discrete=1.121 measured=1.117 ranks*=13|4|9|5|11|7 boundary: none
+h=16: B2=1.179 exact discrete=1.220 measured=1.199 ranks*=15|4|8|5|12|6 boundary: none
+h=32: B2=1.279 exact discrete=1.355 measured=1.331 ranks*=17|2|8|4|13|6 boundary: none
+h=64: B2=1.398 exact discrete=1.534 measured=1.516 ranks*=20|2|9|3|13|5 boundary: none
+/home/rgswope/workspace/optimal_lora_rank/src/optimal_lora_rank/plots.py:154: Pandas4Warning: 'str' is not supported as a fill value for float64 dtype. In a future version, calling fillna with an incompatible value will raise. Explicitly cast to a common dtype before filling.
+  bnd=("boundary_layers", lambda x: x.fillna("").iloc[0]))
+wrote results/e2/e2_allocations.png
+wrote results/e2/e2_b2_ratio.png
+
+real	35m7.454s
+user	378m57.671s
+sys	0m15.144s

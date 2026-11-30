@@ -1,0 +1,3 @@
+unit,settings,mean_abs_log2_err,exact,pred_in_flat,mean_ce_regret,max_ce_regret,flat_beyond_floor,flat_by_slope
+examples,8,2.0,0.25,0.25,0.018758292026280425,0.06845533653022412,0.0,0.75
+tokens,8,1.75,0.25,0.25,0.017615017658428517,0.06845533653022412,0.0,0.75

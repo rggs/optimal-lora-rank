@@ -1,0 +1,276 @@
+=== stage analyze
+collapsed runs (dev accuracy at chance after half of training):
+                               runs  collapsed
+block        method                           
+fixed budget adalora             81          0
+             adalora_ranks       81          0
+             grad_greedy         81          0
+             grad_greedy_raw     81          0
+             pilot_greedy        81          0
+             pilot_greedy_raw    81          0
+             uniform             81          0
+pilot        full_ft              9          0
+sweep        uniform            135          0
+params / budget at the fixed budgets:
+                                   min       max
+method           budget_rank                    
+adalora          2            0.981912  1.018956
+                 8            0.984213  1.018942
+                 32           0.982793  1.016480
+adalora_ranks    2            0.981481  1.018519
+                 8            0.983796  1.018519
+                 32           0.982350  1.016059
+grad_greedy      2            0.997685  1.000000
+                 8            0.999421  1.000000
+                 32           0.999855  1.000000
+grad_greedy_raw  2            0.997685  1.000000
+                 8            0.999421  1.000000
+                 32           0.999855  1.000000
+pilot_greedy     2            0.997685  1.000000
+                 8            0.999421  1.000000
+                 32           0.999855  1.000000
+pilot_greedy_raw 2            0.997685  1.000000
+                 8            0.999421  1.000000
+                 32           0.999855  1.000000
+uniform          2            1.000000  1.000000
+                 8            1.000000  1.000000
+                 32           1.000000  1.000000
+method − reference, paired by (task, n, budget, seed); CE lower is better (AdaLoRA: score only):
+          method     ref group  pairs  ce_comparable  d_ce_mean  d_ce_se  ce_win_rate  d_score_mean  d_score_se  score_win_rate  collapsed
+    pilot_greedy uniform   all     81           True     0.0022   0.0018       0.4321       -0.0028      0.0011          0.3827          0
+pilot_greedy_raw uniform   all     81           True     0.0024   0.0021       0.5062       -0.0011      0.0010          0.4321          0
+     grad_greedy uniform   all     81           True    -0.0006   0.0024       0.4815       -0.0011      0.0011          0.4198          0
+ grad_greedy_raw uniform   all     81           True    -0.0004   0.0022       0.4691       -0.0005      0.0012          0.4815          0
+         adalora uniform   all     81          False     0.4663   0.0299       0.0000        0.0096      0.0017          0.7407          0
+   adalora_ranks uniform   all     81           True     0.0019   0.0025       0.5062       -0.0017      0.0011          0.3951          0
+   adalora_ranks adalora   all     81          False    -0.4644   0.0303       1.0000       -0.0113      0.0017          0.1728          0
+    unit task    n    tau  calibration  best_r  r_flat    tol  pred_r  log2_err  pred_in_flat  ce_regret  best_ce  score_at_pred  best_score  r_star_median  r_star_p90  floor_rank  flat_beyond_floor  ce_gain_beyond_floor  slope_beyond_floor  slope_se  flat_by_slope
+examples sst2  500 0.0188        False       8       1 0.0082       1       0.0          True     0.0032   0.3044         0.8926      0.8926            1.0         1.0           1              False                0.0032              0.0049    0.0016          False
+examples sst2 2000 0.0188         True      32       1 0.0044       1       0.0          True     0.0006   0.2496         0.9136      0.9155            1.0         2.0           2              False                0.0081             -0.0008    0.0021           True
+examples sst2 8000 0.0188        False      16      16 0.0055       4      -2.0         False     0.0072   0.2049         0.9293      0.9312            5.0         8.0           8              False                0.0100              0.0008    0.0027           True
+examples mrpc  500 0.0188        False      64      16 0.0283       1      -4.0         False     0.0685   0.4280         0.8420      0.8585            1.0         1.0           1              False                0.0685             -0.0070    0.0035           True
+examples mrpc 2000 0.0188        False      64       4 0.0067       1      -2.0         False     0.0196   0.3383         0.8824      0.8929            1.0         1.0           1              False                0.0196             -0.0011    0.0010           True
+examples mrpc 8000 0.0188        False     128     128 0.0038       2      -6.0         False     0.0251   0.2964         0.9037      0.9113            1.0         3.0           4              False                0.0309             -0.0037    0.0019           True
+examples qnli  500 0.0188        False       2       2 0.0090       1      -1.0         False     0.0132   0.4698         0.7912      0.7972            0.0         1.0           1              False                0.0132              0.0083    0.0021          False
+examples qnli 2000 0.0188        False     128       2 0.0081       1      -1.0         False     0.0124   0.3622         0.8464      0.8551            1.0         2.0           2              False                0.0031             -0.0004    0.0009           True
+examples qnli 8000 0.0188        False      64       4 0.0042       4       0.0          True     0.0008   0.2846         0.8846      0.8846            4.0         6.9           8              False                0.0070              0.0011    0.0017           True
+  tokens sst2  500 0.2661        False       8       1 0.0082       1       0.0          True     0.0032   0.3044         0.8926      0.8926            1.0         1.0           1              False                0.0032              0.0049    0.0016          False
+  tokens sst2 2000 0.2661         True      32       1 0.0044       1       0.0          True     0.0006   0.2496         0.9136      0.9155            1.0         2.0           2              False                0.0081             -0.0008    0.0021           True
+  tokens sst2 8000 0.2661        False      16      16 0.0055       4      -2.0         False     0.0072   0.2049         0.9293      0.9312            5.0         8.0           8              False                0.0100              0.0008    0.0027           True
+  tokens mrpc  500 0.2661        False      64      16 0.0283       1      -4.0         False     0.0685   0.4280         0.8420      0.8585            1.0         1.0           1              False                0.0685             -0.0070    0.0035           True
+  tokens mrpc 2000 0.2661        False      64       4 0.0067       2      -1.0         False     0.0079   0.3383         0.8823      0.8929            2.0         3.0           4              False                0.0015              0.0006    0.0014           True
+  tokens mrpc 8000 0.2661        False     128     128 0.0038       4      -5.0         False     0.0309   0.2964         0.9010      0.9113            4.0         7.0           8              False                0.0189             -0.0029    0.0027           True
+  tokens qnli  500 0.2661        False       2       2 0.0090       1      -1.0         False     0.0132   0.4698         0.7912      0.7972            1.0         1.0           1              False                0.0132              0.0083    0.0021          False
+  tokens qnli 2000 0.2661        False     128       2 0.0081       2       0.0          True     0.0031   0.3622         0.8534      0.8551            3.0         5.0           8              False                0.0143             -0.0022    0.0016           True
+  tokens qnli 8000 0.2661        False      64       4 0.0042       8       1.0         False     0.0070   0.2846         0.8775      0.8846            9.0        16.9          32              False                0.0007              0.0062    0.0041           True
+held-out:
+          settings  mean_abs_log2_err  exact  pred_in_flat  mean_ce_regret  max_ce_regret  flat_beyond_floor  flat_by_slope
+unit                                                                                                                       
+examples         8               2.00   0.25          0.25          0.0188         0.0685                0.0           0.75
+tokens           8               1.75   0.25          0.25          0.0176         0.0685                0.0           0.75
+predicted (F_uniform/F_greedy) vs measured gain of greedy over uniform:
+spectrum           method task    n  budget_rank    tau  beta  F_uniform  F_greedy  F_ratio  tail_ratio  noise_share_uniform  ce_gain  ce_gain_se  score_gain  score_gain_se
+    s_ft     pilot_greedy sst2  500            8 0.0188   0.0    50.4699   50.3605   1.0022      1.2043               0.9906  -0.0016      0.0089     -0.0004         0.0040
+    s_ft     pilot_greedy sst2  500            2 0.0188   0.0    14.0103   13.8119   1.0144      1.1263               0.8921   0.0007      0.0067     -0.0023         0.0024
+    s_ft     pilot_greedy sst2  500           32 0.0188   0.0   200.1676  200.0883   1.0004      1.3775               0.9991  -0.0035      0.0173     -0.0065         0.0047
+    s_ft     pilot_greedy sst2 2000            8 0.0188   0.0    13.1368   13.0307   1.0081      1.1996               0.9514   0.0103      0.0049     -0.0080         0.0041
+    s_ft     pilot_greedy sst2 2000            2 0.0188   0.0     4.9488    4.7466   1.0426      1.1196               0.6314  -0.0087      0.0117      0.0034         0.0057
+    s_ft     pilot_greedy sst2 2000           32 0.0188   0.0    50.2563   50.1839   1.0014      1.3850               0.9948  -0.0125      0.0104     -0.0011         0.0007
+    s_ft     pilot_greedy sst2 8000            8 0.0188   0.0     5.9568    5.5371   1.0758      1.1731               0.5246  -0.0078      0.0047     -0.0057         0.0020
+    s_ft     pilot_greedy sst2 8000            2 0.0188   0.0     6.9874    6.4131   1.0896      1.1020               0.1118  -0.0082      0.0060      0.0023         0.0013
+    s_ft     pilot_greedy sst2 8000           32 0.0188   0.0    13.7910   13.4748   1.0235      1.3217               0.9063   0.0115      0.0171      0.0011         0.0046
+    s_ft     pilot_greedy mrpc  500            8 0.0188   0.0    50.2581   50.1858   1.0014      1.1984               0.9948   0.0036      0.0141     -0.0101         0.0096
+    s_ft     pilot_greedy mrpc  500            2 0.0188   0.0    13.2909   13.1808   1.0084      1.1616               0.9404   0.0065      0.0065      0.0080         0.0070
+    s_ft     pilot_greedy mrpc  500           32 0.0188   0.0   200.0746  200.0226   1.0003      1.3405               0.9995   0.0025      0.0100     -0.0045         0.0142
+    s_ft     pilot_greedy mrpc 2000            8 0.0188   0.0    12.9056   12.8335   1.0056      1.2156               0.9685  -0.0073      0.0083      0.0013         0.0065
+    s_ft     pilot_greedy mrpc 2000            2 0.0188   0.0     4.1855    4.0914   1.0230      1.0974               0.7466  -0.0033      0.0061      0.0032         0.0095
+    s_ft     pilot_greedy mrpc 2000           32 0.0188   0.0    50.1426   50.1033   1.0008      1.3659               0.9971   0.0044      0.0150     -0.0018         0.0082
+    s_ft     pilot_greedy mrpc 8000            8 0.0188   0.0     9.3460    9.0644   1.0311      1.2351               0.8443  -0.0104      0.0044     -0.0048         0.0040
+    s_ft     pilot_greedy mrpc 8000            2 0.0188   0.0     4.9978    4.7407   1.0542      1.0929               0.3947  -0.0158      0.0084     -0.0187         0.0074
+    s_ft     pilot_greedy mrpc 8000           32 0.0188   0.0    32.1468   31.9776   1.0053      1.4081               0.9818  -0.0137      0.0027     -0.0110         0.0038
+    s_ft     pilot_greedy qnli  500            8 0.0188   0.0    50.2519   50.2167   1.0007      1.1592               0.9949   0.0074      0.0054      0.0023         0.0084
+    s_ft     pilot_greedy qnli  500            2 0.0188   0.0    13.1910   13.0917   1.0076      1.1675               0.9475   0.0007      0.0033     -0.0028         0.0013
+    s_ft     pilot_greedy qnli  500           32 0.0188   0.0   200.0840  200.0346   1.0002      1.2564               0.9995   0.0144      0.0233     -0.0052         0.0074
+    s_ft     pilot_greedy qnli 2000            8 0.0188   0.0    14.0052   13.7570   1.0180      1.1905               0.8925   0.0013      0.0068     -0.0026         0.0039
+    s_ft     pilot_greedy qnli 2000            2 0.0188   0.0     6.1384    5.9301   1.0351      1.0715               0.5090  -0.0028      0.0108     -0.0057         0.0064
+    s_ft     pilot_greedy qnli 2000           32 0.0188   0.0    50.6337   50.4594   1.0035      1.3549               0.9874  -0.0070      0.0097     -0.0049         0.0024
+    s_ft     pilot_greedy qnli 8000            8 0.0188   0.0     5.5751    5.1854   1.0752      1.1881               0.5605  -0.0021      0.0027      0.0016         0.0014
+    s_ft     pilot_greedy qnli 8000            2 0.0188   0.0     5.6311    5.3103   1.0604      1.0708               0.1387  -0.0033      0.0049     -0.0012         0.0035
+    s_ft     pilot_greedy qnli 8000           32 0.0188   0.0    13.5736   13.2960   1.0209      1.3452               0.9208  -0.0139      0.0014     -0.0025         0.0029
+   s_raw pilot_greedy_raw sst2  500            8 0.0079   0.0    22.7468   22.7119   1.0015      1.0138               0.9269  -0.0084      0.0224      0.0019         0.0056
+   s_raw pilot_greedy_raw sst2  500            2 0.0079   0.0     7.5992    7.5763   1.0030      1.0099               0.6936   0.0046      0.0041     -0.0023         0.0035
+   s_raw pilot_greedy_raw sst2  500           32 0.0079   0.0    85.4266   85.3574   1.0008      1.0675               0.9872  -0.0055      0.0142     -0.0031         0.0086
+   s_raw pilot_greedy_raw sst2 2000            8 0.0079   0.0     7.6922    7.6584   1.0044      1.0142               0.6852  -0.0039      0.0084     -0.0027         0.0021
+   s_raw pilot_greedy_raw sst2 2000            2 0.0079   0.0     4.5815    4.5606   1.0046      1.0065               0.2876   0.0092      0.0117      0.0011         0.0035
+   s_raw pilot_greedy_raw sst2 2000           32 0.0079   0.0    22.7031   22.5853   1.0052      1.0762               0.9286  -0.0346      0.0108     -0.0046         0.0052
+   s_raw pilot_greedy_raw sst2 8000            8 0.0079   0.0    12.9780   12.8305   1.0115      1.0127               0.1015   0.0100      0.0039     -0.0054         0.0044
+   s_raw pilot_greedy_raw sst2 8000            2 0.0079   0.0    14.6747   14.6037   1.0049      1.0050               0.0224   0.0006      0.0054      0.0015         0.0020
+   s_raw pilot_greedy_raw sst2 8000           32 0.0079   0.0    13.5435   13.1983   1.0262      1.0435               0.3892   0.0061      0.0054      0.0069         0.0020
+   s_raw pilot_greedy_raw mrpc  500            8 0.0079   0.0    21.7751   21.7542   1.0010      1.0127               0.9682  -0.0163      0.0151     -0.0064         0.0037
+   s_raw pilot_greedy_raw mrpc  500            2 0.0079   0.0     6.3151    6.2924   1.0036      1.0223               0.8346  -0.0058      0.0060      0.0052         0.0056
+   s_raw pilot_greedy_raw mrpc  500           32 0.0079   0.0    84.7782   84.7442   1.0004      1.0515               0.9947   0.0083      0.0301      0.0064         0.0078
+   s_raw pilot_greedy_raw mrpc 2000            8 0.0079   0.0     6.3925    6.3787   1.0022      1.0124               0.8245  -0.0025      0.0119      0.0046         0.0064
+   s_raw pilot_greedy_raw mrpc 2000            2 0.0079   0.0     2.8933    2.8790   1.0050      1.0091               0.4554  -0.0083      0.0174     -0.0018         0.0030
+   s_raw pilot_greedy_raw mrpc 2000           32 0.0079   0.0    21.8251   21.7796   1.0021      1.0653               0.9660   0.0004      0.0115     -0.0014         0.0081
+   s_raw pilot_greedy_raw mrpc 8000            8 0.0079   0.0     7.6776    7.5936   1.0111      1.0197               0.4334  -0.0003      0.0026      0.0037         0.0013
+   s_raw pilot_greedy_raw mrpc 8000            2 0.0079   0.0     6.4524    6.3913   1.0096      1.0110               0.1289  -0.0024      0.0061     -0.0099         0.0010
+   s_raw pilot_greedy_raw mrpc 8000           32 0.0079   0.0    16.3003   16.0896   1.0131      1.0758               0.8166  -0.0028      0.0072     -0.0002         0.0035
+   s_raw pilot_greedy_raw qnli  500            8 0.0079   0.0    21.8839   21.8623   1.0010      1.0118               0.9634   0.0102      0.0073      0.0057         0.0003
+   s_raw pilot_greedy_raw qnli  500            2 0.0079   0.0     6.3713    6.3554   1.0025      1.0146               0.8273  -0.0066      0.0083     -0.0072         0.0064
+   s_raw pilot_greedy_raw qnli  500           32 0.0079   0.0    84.8750   84.8469   1.0003      1.0302               0.9936  -0.0042      0.0222     -0.0096         0.0127
+   s_raw pilot_greedy_raw qnli 2000            8 0.0079   0.0    10.1863   10.0890   1.0096      1.0202               0.5174   0.0032      0.0133     -0.0013         0.0035
+   s_raw pilot_greedy_raw qnli 2000            2 0.0079   0.0     7.6698    7.5880   1.0108      1.0130               0.1718   0.0060      0.0002      0.0012         0.0019
+   s_raw pilot_greedy_raw qnli 2000           32 0.0079   0.0    24.4768   24.2591   1.0090      1.0685               0.8614  -0.0145      0.0052     -0.0112         0.0019
+   s_raw pilot_greedy_raw qnli 8000            8 0.0079   0.0     9.7855    9.6503   1.0140      1.0161               0.1347   0.0005      0.0023      0.0021         0.0015
+   s_raw pilot_greedy_raw qnli 8000            2 0.0079   0.0    11.1079   10.9939   1.0104      1.0106               0.0297  -0.0020      0.0028     -0.0020         0.0008
+   s_raw pilot_greedy_raw qnli 8000           32 0.0079   0.0    11.2124   10.8545   1.0330      1.0639               0.4701  -0.0074      0.0029     -0.0024         0.0012
+correlation of log F ratio with the measured gain (permutation p, 10k):
+spectrum      predictor     target     kind  settings      r  p_perm
+    s_ft    log F_ratio    ce_gain  pearson        27 -0.369   0.061
+    s_ft    log F_ratio    ce_gain spearman        27 -0.419   0.034
+    s_ft    log F_ratio score_gain  pearson        27  0.051   0.795
+    s_ft    log F_ratio score_gain spearman        27  0.203   0.308
+    s_ft log tail_ratio    ce_gain  pearson        27 -0.029   0.886
+    s_ft log tail_ratio    ce_gain spearman        27 -0.020   0.923
+    s_ft log tail_ratio score_gain  pearson        27 -0.156   0.456
+    s_ft log tail_ratio score_gain spearman        27 -0.280   0.159
+   s_raw    log F_ratio    ce_gain  pearson        27  0.089   0.630
+   s_raw    log F_ratio    ce_gain spearman        27  0.153   0.452
+   s_raw    log F_ratio score_gain  pearson        27  0.088   0.672
+   s_raw    log F_ratio score_gain spearman        27  0.064   0.754
+   s_raw log tail_ratio    ce_gain  pearson        27 -0.402   0.035
+   s_raw log tail_ratio    ce_gain spearman        27 -0.333   0.090
+   s_raw log tail_ratio score_gain  pearson        27 -0.136   0.508
+   s_raw log tail_ratio score_gain spearman        27 -0.090   0.658
+  pooled    log F_ratio    ce_gain  pearson        54 -0.191   0.164
+  pooled    log F_ratio    ce_gain spearman        54 -0.195   0.158
+  pooled    log F_ratio score_gain  pearson        54 -0.011   0.938
+  pooled    log F_ratio score_gain spearman        54  0.092   0.509
+  pooled log tail_ratio    ce_gain  pearson        54 -0.046   0.751
+  pooled log tail_ratio    ce_gain spearman        54 -0.104   0.455
+  pooled log tail_ratio score_gain  pearson        54 -0.210   0.125
+  pooled log tail_ratio score_gain spearman        54 -0.222   0.110
+above-floor energy captured at budget 2:
+spectrum task    n  modules  modules_with_signal  r_star_max  median_capture_uniform  min_capture_uniform  frac_fully_captured  above_energy  energy_share_uniform  energy_share_greedy
+    s_ft mrpc  500       72                   40           1                   1.000                1.000                1.000        34.263                 1.000                1.000
+    s_ft mrpc 2000       72                   61           2                   1.000                1.000                1.000        36.810                 1.000                1.000
+    s_ft mrpc 8000       72                   69           4                   1.000                0.890                0.870        65.070                 0.996                1.000
+    s_ft qnli  500       72                   33           1                   1.000                1.000                1.000        62.105                 1.000                1.000
+    s_ft qnli 2000       72                   65           2                   1.000                1.000                1.000       157.591                 1.000                1.000
+    s_ft qnli 8000       72                   72          10                   0.956                0.552                0.278       153.863                 0.987                0.990
+    s_ft sst2  500       72                   47           2                   1.000                1.000                1.000        26.498                 1.000                1.000
+    s_ft sst2 2000       72                   69           2                   1.000                1.000                1.000        30.958                 1.000                1.000
+    s_ft sst2 8000       72                   72          11                   0.958                0.642                0.278        69.760                 0.957                0.965
+   s_raw mrpc  500       72                    0           0                     NaN                  NaN                  NaN         0.000                   NaN                  NaN
+   s_raw mrpc 2000       72                   41           1                   1.000                1.000                1.000         0.851                 1.000                1.000
+   s_raw mrpc 8000       72                   69           4                   1.000                0.734                0.681         3.050                 0.929                0.983
+   s_raw qnli  500       72                    0           0                     NaN                  NaN                  NaN         0.000                   NaN                  NaN
+   s_raw qnli 2000       72                   65           3                   1.000                0.687                0.892         2.995                 0.976                1.000
+   s_raw qnli 8000       72                   72          22                   0.524                0.236                0.000         7.377                 0.578                0.593
+   s_raw sst2  500       72                    7           1                   1.000                1.000                1.000         0.388                 1.000                1.000
+   s_raw sst2 2000       72                   61           2                   1.000                1.000                1.000         2.140                 1.000                1.000
+   s_raw sst2 8000       72                   72          29                   0.495                0.237                0.000         9.722                 0.546                0.554
+pilot_greedy − pilot_greedy_raw: outlier rank share vs CE / score, by n:
+        d_ce  d_score  d_outlier_share
+n                                     
+500  -0.0060  -0.0014           0.0994
+2000 -0.0021  -0.0000           0.1201
+8000  0.0073  -0.0037           0.1257
+corr(d_outlier_share, d_ce) = 0.318 (permutation p = 0.106) over 27 settings
+share of rank / parameters in outlier-dominated modules (top-5 Σ̂ directions > 50% of trace):
+method            adalora  adalora_ranks  grad_greedy  grad_greedy_raw  pilot_greedy  pilot_greedy_raw  uniform
+n    budget_rank                                                                                               
+500  2              0.770          0.770        0.549            0.799         0.839             0.743    0.736
+     8              0.756          0.756        0.465            0.710         0.849             0.760    0.736
+     32             0.729          0.729        0.380            0.658         0.875             0.760    0.736
+2000 2              0.745          0.745        0.514            0.786         0.840             0.710    0.731
+     8              0.736          0.736        0.480            0.696         0.853             0.751    0.731
+     32             0.702          0.702        0.406            0.656         0.869             0.741    0.731
+8000 2              0.762          0.762        0.535            0.777         0.850             0.703    0.727
+     8              0.715          0.715        0.500            0.703         0.861             0.757    0.727
+     32             0.673          0.673        0.429            0.667         0.874             0.749    0.727
+pilot_greedy − pilot_greedy_raw rank by module type (mean over layers and tasks):
+method                                   pilot_greedy  pilot_greedy_raw   diff
+n    budget_rank type                                                         
+500  2           attention.output.dense          1.06              2.11  -1.06
+                 attention.self.key              1.81              1.28   0.53
+                 attention.self.query            2.03              1.50   0.53
+                 attention.self.value            1.78              1.86  -0.08
+                 intermediate.dense              2.94              2.36   0.58
+                 output.dense                    1.58              2.14  -0.56
+     8           attention.output.dense          3.17              6.81  -3.64
+                 attention.self.key              9.61              9.72  -0.11
+                 attention.self.query            8.31              7.94   0.36
+                 attention.self.value            7.83              7.14   0.69
+                 intermediate.dense             12.47              9.64   2.83
+                 output.dense                    4.75              6.50  -1.75
+     32          attention.output.dense         10.03             25.17 -15.14
+                 attention.self.key             38.36             35.61   2.75
+                 attention.self.query           33.89             31.44   2.44
+                 attention.self.value           30.47             26.58   3.89
+                 intermediate.dense             57.67             47.00  10.67
+                 output.dense                   12.42             20.67  -8.25
+2000 2           attention.output.dense          0.94              2.22  -1.28
+                 attention.self.key              2.17              1.58   0.58
+                 attention.self.query            1.83              1.61   0.22
+                 attention.self.value            1.92              2.03  -0.11
+                 intermediate.dense              2.83              2.00   0.83
+                 output.dense                    1.61              2.22  -0.61
+     8           attention.output.dense          2.81              6.83  -4.03
+                 attention.self.key              9.58              9.89  -0.31
+                 attention.self.query            8.69              8.53   0.17
+                 attention.self.value            8.06              7.44   0.61
+                 intermediate.dense             12.72              9.33   3.39
+                 output.dense                    4.42              6.39  -1.97
+     32          attention.output.dense          9.83             24.06 -14.22
+                 attention.self.key             38.03             35.28   2.75
+                 attention.self.query           34.92             32.28   2.64
+                 attention.self.value           29.86             25.75   4.11
+                 intermediate.dense             57.81             46.44  11.36
+                 output.dense                   12.33             21.81  -9.47
+8000 2           attention.output.dense          0.78              2.33  -1.56
+                 attention.self.key              2.33              1.64   0.69
+                 attention.self.query            2.08              1.67   0.42
+                 attention.self.value            1.97              2.00  -0.03
+                 intermediate.dense              2.89              1.94   0.94
+                 output.dense                    1.44              2.19  -0.75
+     8           attention.output.dense          2.44              6.58  -4.14
+                 attention.self.key             10.17             10.42  -0.25
+                 attention.self.query            8.83              9.11  -0.28
+                 attention.self.value            7.67              6.83   0.83
+                 intermediate.dense             13.19              9.36   3.83
+                 output.dense                    3.94              6.25  -2.31
+     32          attention.output.dense          9.08             22.83 -13.75
+                 attention.self.key             38.06             34.08   3.97
+                 attention.self.query           35.50             33.36   2.14
+                 attention.self.value           28.67             24.17   4.50
+                 intermediate.dense             58.94             47.08  11.86
+                 output.dense                   11.72             22.33 -10.61
+                             effrank_raw  effrank_weighted  overlap_k1  overlap_k4  overlap_k8  overlap_k16  overlap_k32
+kind type                                                                                                               
+ft   attention.output.dense       33.026             2.149       0.544       0.697       0.740        0.766        0.797
+     attention.self.key           99.723            10.177       0.646       0.693       0.698        0.728        0.782
+     attention.self.query         80.101             2.453       0.883       0.708       0.724        0.728        0.771
+     attention.self.value         37.653             2.643       0.753       0.694       0.722        0.741        0.775
+     intermediate.dense          113.802             2.029       0.940       0.707       0.723        0.733        0.752
+     output.dense                 15.166             1.268       0.988       0.692       0.722        0.724        0.728
+grad attention.output.dense        1.979             9.069       0.907       0.737       0.777        0.767        0.769
+     attention.self.key            3.166            15.311       0.767       0.767       0.843        0.872        0.828
+     attention.self.query          1.643            15.892       0.530       0.695       0.766        0.836        0.806
+     attention.self.value          1.114             3.564       0.963       0.802       0.779        0.766        0.787
+     intermediate.dense            1.787            18.646       0.445       0.745       0.779        0.777        0.762
+     output.dense                  2.765            16.774       0.717       0.705       0.700        0.712        0.737
+                                           param_overlap  rank_corr  frac_modules_changed
+a            b                budget_rank                                                
+grad_greedy  grad_greedy_raw  2                    0.687      0.582                 0.710
+                              8                    0.681      0.715                 0.949
+                              32                   0.624      0.749                 0.965
+pilot_greedy grad_greedy      2                    0.486     -0.463                 0.869
+                              8                    0.434     -0.614                 0.975
+                              32                   0.331     -0.579                 1.000
+             grad_greedy_raw  2                    0.738      0.134                 0.690
+                              8                    0.687     -0.137                 0.943
+                              32                   0.627     -0.094                 0.997
+             pilot_greedy_raw 2                    0.785      0.047                 0.650
+                              8                    0.844      0.740                 0.827
+                              32                   0.855      0.817                 0.965

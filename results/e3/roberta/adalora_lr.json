@@ -1,0 +1,60 @@
+{
+  "lr": 0.002,
+  "dev_mean": 0.9206666666666666,
+  "tuned_on": {
+    "task": "sst2",
+    "n": 2000,
+    "ranks": [
+      2,
+      8,
+      128
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ]
+  },
+  "grid": [
+    0.0005,
+    0.001,
+    0.002,
+    0.003
+  ],
+  "table": [
+    {
+      "lr": 0.0005,
+      "dev_mean": 0.911111111111111,
+      "dev_loss_mean": 0.5053244561089411,
+      "runs": 9,
+      "collapsed": 0,
+      "eligible": true
+    },
+    {
+      "lr": 0.001,
+      "dev_mean": 0.9200000000000002,
+      "dev_loss_mean": 0.6100983140733507,
+      "runs": 9,
+      "collapsed": 0,
+      "eligible": true
+    },
+    {
+      "lr": 0.002,
+      "dev_mean": 0.9206666666666666,
+      "dev_loss_mean": 0.5367483520507812,
+      "runs": 9,
+      "collapsed": 0,
+      "eligible": true
+    },
+    {
+      "lr": 0.003,
+      "dev_mean": 0.9182222222222222,
+      "dev_loss_mean": 0.5256437339782715,
+      "runs": 9,
+      "collapsed": 0,
+      "eligible": true
+    }
+  ],
+  "scaling": "rslora",
+  "lora_alpha": 16
+}

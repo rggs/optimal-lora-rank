@@ -1,0 +1,30 @@
+α=0.75: C=2.0959, nominal r* over n = [2, 3, 6, 10, 15, 25]
+α=1.0: C=3.5249, nominal r* over n = [3, 4, 6, 9, 13, 19]
+α=1.5: C=9.9700, nominal r* over n = [4, 5, 7, 8, 11, 14]
+α=0.75: C=2.0959, nominal r* over n = [2, 3, 6, 10, 15, 25]
+α=1.0: C=3.5249, nominal r* over n = [3, 4, 6, 9, 13, 19]
+α=1.5: C=9.9700, nominal r* over n = [4, 5, 7, 8, 11, 14]
+  basis  alpha  theory_slope  cont_pred_slope_w  pred_slope_w  fitted_slope  pred_slope_u  rho_min   rho_max
+aligned   0.75      0.666667           0.666667      0.736287      0.818972      2.000000 2.481161 25.008539
+aligned   1.00      0.500000           0.500000      0.531746      0.622663      1.000000 3.324786 18.807832
+aligned   1.50      0.333333           0.333333      0.361198      0.432889      0.573039 4.455254 14.144551
+ random   0.75      0.666667           0.666667      0.721119      0.861995      0.724186 2.638691 26.596336
+ random   1.00      0.500000           0.500000      0.542889      0.638760      0.544455 3.481881 19.696491
+ random   1.50      0.333333           0.333333      0.366053      0.421663      0.363209 4.594510 14.586661
+{'aligned/c_w': 1.464, 'aligned/c_u': 0.384, 'random/c_w': 1.334, 'random/c_u': 4.331}
+               risk_ratio_w  risk_ratio_u
+basis   alpha                            
+aligned 0.75       1.005065      1.323108
+        1.00       1.011091      1.114189
+        1.50       1.007619      1.070439
+random  0.75       1.009628      1.009478
+        1.00       1.011574      1.011712
+        1.50       1.006808      1.005002
+wrote results/e1/e1_best_rank_vs_n.png
+wrote results/e1/e1_pred_vs_best.png
+wrote results/e1/e1_risk_ratio.png
+wrote results/e1/e1_weighted_vs_unweighted.png
+
+real	47m46.533s
+user	182m39.366s
+sys	0m12.605s

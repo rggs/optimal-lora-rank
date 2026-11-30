@@ -1,0 +1,25 @@
+# E1: single-layer synthetic validation of Part A.
+out_dir: results/e1
+d_in: 256
+d_out: 128
+# s_i = C_α * i^(-α) are the singular values of M* = Δ* Σ^{1/2}. C_α is set by a rule (e1.choose_C):
+# the nominal predicted rank r*(n) = #{i : s_i² > c0 σ²(d_in+d_out)/n} must lie in [r_lo, r_hi_frac·min(d)]
+# = [2, 32] at every n in the grid; C_α centres r*(n) geometrically in that range at n = √(n_min n_max).
+# With c0 = 1.43 this gives C ≈ 2.10 / 3.52 / 9.97 for α = 0.75 / 1 / 1.5. (Near full rank the degrees of freedom
+# r(d_in+d_out-r) fall below the r(d_in+d_out) count the theory uses, so we stay at r ≤ d/4.)
+alphas: [0.75, 1.0, 1.5]
+C: auto             # or a number / {α: C} dict; either way the [r_lo, r_hi] check is enforced
+# c0 = 1.43 is the c fitted on α=1 in the first full run (c is a property of the RRR risk, not of C, and is
+# refit every run). With c0 = 1 the α=0.75 grid leaves only a factor √2 of slack in c, and the fitted c fell
+# outside it (r̂ = 1 at n=500). analyze() warns if any calibrated prediction leaves [r_lo, r_hi].
+C_rule: {r_lo: 2, r_hi_frac: 0.25, c0: 1.43}
+cov_decay: 1.0      # eigenvalues of Σ ∝ j^(-cov_decay), normalized to mean 1
+# random: M*'s right singular vectors are independent of Σ's eigenbasis.
+# aligned: they coincide with Σ's top eigenvectors, so the spectrum of Δ* follows a different power
+#          law than that of Δ*Σ^{1/2}. This is the setting that separates weighted from unweighted.
+bases: [aligned, random]
+noise: 1.0          # σ
+ns: [500, 1000, 2000, 4000, 8000, 16000]
+seeds: [0, 1, 2, 3, 4]
+calibrate_alpha: 1.0   # c is fit once on this α (all n, all seeds) per basis, tested on the other α's
+c_grid: {lo: 0.01, hi: 100.0, num: 400}
