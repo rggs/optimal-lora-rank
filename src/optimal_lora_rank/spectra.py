@@ -8,6 +8,54 @@ import torch.nn as nn
 from torch.utils.data import DataLoader
 
 
+class OutputFisher:
+    """K-FAC output factor F_out = E[g gᵀ] per module, g = ∂loss/∂(module output) at one token, accumulated
+    over non-padding tokens of every backward pass while active. The loss is the batch mean, so g is rescaled
+    by the batch size (per-example gradient). The attention mask is read from the model's forward kwargs.
+    Use as a context manager around training or a gradient pass; `.result()` returns {name: F_out} (CPU)."""
+
+    def __init__(self, model, modules: dict[str, nn.Linear], device):
+        self.model, self.modules = model, modules
+        self.sums = {n: torch.zeros(m.out_features, m.out_features, device=device) for n, m in modules.items()}
+        self.tokens, self.mask, self.handles = 0, None, []
+
+    def __enter__(self):
+        def pre(_, args, kwargs):
+            self.mask = kwargs.get("attention_mask")
+            if self.mask is not None and torch.is_grad_enabled():
+                self.tokens += int(self.mask.sum())
+
+        def fwd(name):
+            def f(_, args, out):
+                if out.requires_grad and self.mask is not None:
+                    mask, scale = self.mask.bool(), self.mask.shape[0]
+
+                    def g_hook(g):
+                        g = g[mask] if g.dim() == 3 else g
+                        g = g.float() * scale
+                        self.sums[name].addmm_(g.T, g)
+                    out.register_hook(g_hook)
+            return f
+
+        self.handles = [self.model.register_forward_pre_hook(pre, with_kwargs=True)]
+        self.handles += [m.register_forward_hook(fwd(n)) for n, m in self.modules.items()]
+        return self
+
+    def __exit__(self, *exc):
+        for h in self.handles:
+            h.remove()
+
+    def result(self) -> dict[str, torch.Tensor]:
+        return {n: (s / max(self.tokens, 1)).cpu() for n, s in self.sums.items()}
+
+
+def two_sided_matrix(W: torch.Tensor, eig_out: dict, p_out: float, eig_in: dict, p_in: float) -> torch.Tensor:
+    """diag((μ+ε_o)^p_out) Pᵀ W Q diag((λ+ε_i)^p_in): the same singular values as (F+ε_oI)^p_out W (Σ̂+ε_iI)^p_in,
+    with F = P diag(μ) Pᵀ, Σ̂ = Q diag(λ) Qᵀ (each from `sigma_eig`, damped the same way)."""
+    M = eig_out["Q"].T @ W.double().cpu() @ eig_in["Q"]
+    return (eig_out["lam"] + eig_out["eps"])[:, None] ** p_out * M * (eig_in["lam"] + eig_in["eps"])[None, :] ** p_in
+
+
 def collect_moments(model, modules: dict[str, nn.Linear], loader: DataLoader, device, with_grad=False, autocast=True):
     """Σ̂_ℓ = mean over non-padding tokens of x xᵀ at each module's input, at the current weights.
 

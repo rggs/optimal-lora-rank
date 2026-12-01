@@ -171,7 +171,7 @@ def plot_e2(d: Path):
 
 # ---------------------------------------------------------------- E3
 E3_METHODS = ["uniform", "pilot_greedy", "pilot_greedy_raw", "grad_greedy", "grad_greedy_raw", "adalora",
-              "adalora_ranks"]
+              "adalora_ranks", "pilot_greedy_kfac"]
 # AdaLoRA's checkpoint can only come from its last tfinal of training, so its CE is not comparable: score only
 CE_NOT_COMPARABLE = {"adalora"}
 
@@ -369,10 +369,17 @@ def plot_e3(d: Path):
         # Part A/B predicted gain F(uniform)/F(greedy) vs the measured CE gain of greedy over uniform
         pg = pd.read_csv(d / "predicted_gain.csv").dropna(subset=["ce_gain"])
         cr = pd.read_csv(d / "predicted_gain_corr.csv")
-        specs = [("s_ft", "pilot_greedy · F from s(ΔW Σ̂^½)"), ("s_raw", "pilot_greedy_raw · F from s(ΔW)")]
+        if "floor_scale" in pg:  # calibrated floor, each method under its own spectrum
+            pg = pg[(pg.floor_scale == 1) & pg.matched]
+            cr = cr[(cr.floor_scale == 1) & cr.matched & (cr.method != "pooled")]
+        specs = [(k, lab) for k, lab in (("s_ft", "pilot_greedy · F from s(ΔW Σ̂^½)"),
+                                         ("s_raw", "pilot_greedy_raw · F from s(ΔW)"),
+                                         ("s_kfac", "pilot_greedy_kfac · F from s(F^½ ΔW Σ̂^½)"))
+                 if k in set(pg.spectrum)]
         ns = sorted(pg.n.unique())
         marks = dict(zip(sorted(pg.budget_rank.unique()), ["o", "s", "^"]))
-        fig, axes = plt.subplots(1, 2, figsize=(9, 3.8), sharey=True)
+        fig, axes = plt.subplots(1, len(specs), figsize=(4.5 * len(specs), 3.8), sharey=True, squeeze=False)
+        axes = axes[0]
         for ax, (sk, title) in zip(axes, specs):
             g = pg[pg.spectrum == sk]
             for i, n in enumerate(ns):
@@ -388,7 +395,7 @@ def plot_e3(d: Path):
             ax.set(xlabel="predicted gain: F(uniform)/F(greedy) − 1",
                    title=f"{title}\nSpearman {c.r:+.2f} (perm. p = {c.p_perm:.2f}, {c.settings} settings)")
         axes[0].set_ylabel("measured CE gain: CE(uniform) − CE(greedy)\n(> 0: greedy better; mean ± SE, 3 seeds)")
-        axes[1].legend(fontsize=6.5, loc="upper left", bbox_to_anchor=(1.02, 1), ncol=1)
+        axes[-1].legend(fontsize=6.5, loc="upper left", bbox_to_anchor=(1.02, 1), ncol=1)
         fig.suptitle("E3 · does the predicted gain of greedy allocation show up in held-out cross-entropy?", fontsize=9)
         _save(fig, d / "e3_predicted_gain.png")
 
@@ -438,22 +445,31 @@ def plot_e3(d: Path):
         _save(fig, d / "e3_weighting.png")
     if (d / "weighting_alloc.csv").exists():
         wa = pd.read_csv(d / "weighting_alloc.csv")
-        if len(wa):
-            wa["pair"] = wa.a + " vs " + wa.b
-            pairs = list(dict.fromkeys(wa.pair))
+        wa["pair"] = wa.a + " vs " + wa.b
+        kfac = wa.a.str.contains("kfac") | wa.b.str.contains("rerun")
+        figs = [(wa[~kfac], "greedy allocations from different pilot spectra", "e3_weighting_alloc.png", None),
+                (wa[kfac & ~(wa.a.str.contains("kfac") & wa.b.str.contains("rerun"))],
+                 "two-sided (K-FAC) allocations vs one-sided; 'rerun' = the same pilot re-run (noise baseline)",
+                 "e3_kfac_alloc.png", 0.7)]
+        for w_, title, fname, bar in figs:
+            if not len(w_):
+                continue
+            pairs = list(dict.fromkeys(w_.pair))
             fig, axes = plt.subplots(1, 2, figsize=(8.4, 3.2))
             for i, pr in enumerate(pairs):
-                g = wa[wa.pair == pr].groupby("budget_rank")
+                g = w_[w_.pair == pr].groupby("budget_rank")
                 axes[0].plot(g.param_overlap.mean(), marker="o", color=SERIES[i], label=pr)
                 axes[1].plot(g.frac_modules_changed.mean(), marker="o", color=SERIES[i], label=pr)
+            if bar is not None:
+                axes[0].axhline(bar, color=MUTED, lw=1, ls="--")
             for ax in axes:
                 ax.set_xscale("log", base=2)
                 ax.set(xlabel="budget (uniform-rank equivalent)", ylim=(0, 1.02))
             axes[0].set_ylabel("shared params / budget")
             axes[1].set_ylabel("fraction of modules with a different rank")
             axes[1].legend(fontsize=6.5, loc="upper left", bbox_to_anchor=(1.02, 1))
-            fig.suptitle("E3 · greedy allocations from different pilot spectra (mean over tasks, n)", fontsize=9)
-            _save(fig, d / "e3_weighting_alloc.png")
+            fig.suptitle(f"E3 · {title} (mean over tasks, n)", fontsize=9)
+            _save(fig, d / fname)
 
     if (d / "grad_eps_alloc.csv").exists() and (d / "sigma_outliers.csv").exists():
         ge, so = pd.read_csv(d / "grad_eps_alloc.csv"), pd.read_csv(d / "sigma_outliers.csv")

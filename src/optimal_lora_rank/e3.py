@@ -8,6 +8,7 @@ Stages (run in this order; each one resumes, skipping finished rows):
     sweep      uniform-rank sweep
     stability  pilot spectra on two disjoint halves of the data
     eps        sensitivity of the G·Σ̂^{-1/2} allocation to the damping ε; outlier share of tr(Σ̂) (no training)
+    kfac       two-sided (K-FAC) spectra F_out^{1/2} ΔW Σ̂^{1/2}: re-runs the pilots with backward hooks (no LoRA)
     analyze    summary, budget check, Part A rank prediction (calibrate once, test held out), weighting analysis
 """
 
@@ -28,8 +29,8 @@ from .allocation import greedy_allocate, param_count, predict_uniform_rank, tail
 from .data import TASKS, load_task, make_collate
 from .models import (adalora_final_ranks, adalora_init_r, adalora_params, attach_adalora, attach_lora, load_model,
                      load_tokenizer, target_modules)
-from .spectra import (collect_moments, effective_rank, energy_rank, fit_power_law, left_subspace_overlap,
-                      sigma_eig, weighted_matrix)
+from .spectra import (OutputFisher, collect_moments, effective_rank, energy_rank, fit_power_law,
+                      left_subspace_overlap, sigma_eig, two_sided_matrix, weighted_matrix)
 from .training import evaluate, total_steps, train
 from .utils import CsvLog, load_config, save_json, set_seed
 
@@ -43,12 +44,16 @@ SIGMA_FIELDS = ["task", "n", "half", "module", "d_in", "lam_max", "lam_min", "tr
                 "cond_damped"]
 SEARCH_FIELDS = ["task", "n", "seed", "budget_rank", "attempt", "target_triplets", "params", "budget", "ratio",
                  "accepted"]
-SPEC_ARRAYS = ("s_ft", "s_raw", "s_grad", "s_grad_raw", "ov_ft", "ov_grad")
+SPEC_ARRAYS = ("s_ft", "s_raw", "s_grad", "s_grad_raw", "ov_ft", "ov_grad", "s_kfac", "s_grad_kfac", "s_ft_repro",
+               "s_raw_repro")
+KFAC_ARRAYS = ("s_kfac", "s_grad_kfac")
 # Which pilot spectrum each greedy method allocates from (Part B: greedy in s²/w).
 ALLOC_SPECTRUM = {"pilot_greedy": "s_ft",           # ΔW Σ̂^{1/2}  (the theory's weighted spectrum)
                   "pilot_greedy_raw": "s_raw",      # ΔW          (unweighted)
                   "grad_greedy": "s_grad",          # G Σ̂^{p}, p = pilot.grad_weighting_power (−1/2)
-                  "grad_greedy_raw": "s_grad_raw"}  # G           (raw gradient at init)
+                  "grad_greedy_raw": "s_grad_raw",  # G           (raw gradient at init)
+                  "pilot_greedy_kfac": "s_kfac",    # F_out^{1/2} ΔW Σ̂^{1/2}   (two-sided, K-FAC; `--stage kfac`)
+                  "grad_greedy_kfac": "s_grad_kfac"}  # F_out^{-1/2} G Σ̂^{-1/2}
 
 
 class _BudgetMiss(Exception):
@@ -113,10 +118,10 @@ def perm_corr(x, y, kind="pearson", n_perm=10000, seed=0) -> tuple[float, float]
     x, y = pd.Series(np.asarray(x, float)), pd.Series(np.asarray(y, float))
     if kind == "spearman":
         x, y = x.rank(), y.rank()
-    x, y = x.to_numpy(), y.to_numpy()
-    r = float(np.corrcoef(x, y)[0, 1])
-    rng = np.random.default_rng(seed)
-    perm = np.array([np.corrcoef(x, rng.permutation(y))[0, 1] for _ in range(n_perm)])
+    x, y = x.to_numpy() - x.mean(), y.to_numpy() - y.mean()
+    x, y = x / np.linalg.norm(x), y / np.linalg.norm(y)
+    r = float(x @ y)
+    perm = np.random.default_rng(seed).permuted(np.tile(y, (n_perm, 1)), axis=1) @ x
     return r, float((np.abs(perm) >= abs(r) - 1e-12).mean())
 
 
@@ -326,7 +331,12 @@ class E3:
         """
         path = self._spec_path(task, n, half)
         if path.exists():
-            return _from_tensors(torch.load(path, weights_only=True))
+            spec = _from_tensors(torch.load(path, weights_only=True))
+            kp = self._kfac_path(task, n)
+            if half is None and kp.exists():  # two-sided spectra from `--stage kfac`
+                k = _from_tensors(torch.load(kp, weights_only=True))
+                spec.update({key: k[key] for key in KFAC_ARRAYS + ("s_ft_repro", "s_raw_repro")})
+            return spec
         p = self.cfg["pilot"]
         ks = self.cfg["analysis"]["overlap_ks"]
         set_seed(p["seed"])
@@ -375,6 +385,71 @@ class E3:
                          params=sum(m.weight.numel() for m in mods.values()))
         self._free(model)
         return spec
+
+    def _kfac_path(self, task, n) -> Path:
+        return self.out / "spectra" / f"{task}_n{n}_kfac.pt"
+
+    def stage_kfac(self):
+        """Two-sided (K-FAC) weighting, no LoRA training. Per (task, n), re-runs the pilot exactly as `pilot`
+        (same seed, data and recipe) with backward hooks: F_out = E[g gᵀ] per module (g = ∂loss/∂output per
+        token, non-padding, per-example scale) is accumulated (a) in the gradient-proxy pass at W0 and (b) over
+        every training step of the full fine-tune. Each F_out is damped like Σ̂ (ε = sigma_damp·tr/d). Stores
+        s(F_pilot^{1/2} ΔW Σ̂^{1/2}) as s_kfac and s(F_W0^{-1/2} G Σ̂^{-1/2}) as s_grad_kfac (for squared loss in
+        the K-FAC approximation, G = −F Δ* Σ at W0, so this is F^{1/2} Δ* Σ^{1/2}, as for the one-sided proxy),
+        plus the re-run's s(ΔW Σ̂^{1/2}) and s(ΔW) to check it reproduces the cached pilot. Σ̂ is at W0 as in the
+        pilot. Writes spectra/<task>_n<n>_kfac.pt and kfac_fout.csv (outlier share of each F_out)."""
+        p = self.cfg["pilot"]
+        rows = []
+        for task in self.cfg["tasks"]:
+            for n in self.cfg["ns"]:
+                path = self._kfac_path(task, n)
+                if path.exists():
+                    continue
+                cached = self.pilot(task, n)
+                set_seed(p["seed"])
+                model, _ = self.model(task)
+                mods = target_modules(model, self.cfg["family"])
+                data = self.data(task, n)
+                loader = DataLoader(data.train, batch_size=self.cfg["train"]["eval_batch_size"],
+                                    collate_fn=self.collate())
+                with OutputFisher(model, mods, DEVICE) as fo:
+                    sigma, grads = collect_moments(model, mods, loader, DEVICE, with_grad=True)
+                f_init = fo.result()
+                eigs, prev = {}, None
+                for k in mods:
+                    eigs[k] = eigs[prev] if prev is not None and torch.equal(sigma[k], sigma[prev]) else \
+                        sigma_eig(sigma[k], p["sigma_damp"])
+                    prev = k
+                w0 = {k: m.weight.detach().to("cpu", copy=True) for k, m in mods.items()}
+                t = {**self.cfg["train"], **p.get("train", {})}
+                with OutputFisher(model, mods, DEVICE) as fo:
+                    res = train(model, data, self.collate(), t, p["lr"], p["seed"], DEVICE)
+                f_pilot = fo.result()
+                spec = dict(names=list(mods), n_actual=data.meta["n_actual"], full_ft=res,
+                            **{key: {} for key in ("s_kfac", "s_grad_kfac", "s_ft_repro", "s_raw_repro")})
+                for k, m in mods.items():
+                    dW = m.weight.detach().cpu() - w0[k]
+                    ep, ei = sigma_eig(f_pilot[k], p["sigma_damp"]), sigma_eig(f_init[k], p["sigma_damp"])
+                    spec["s_kfac"][k] = torch.linalg.svdvals(two_sided_matrix(dW, ep, 0.5, eigs[k], 0.5)).numpy()
+                    spec["s_grad_kfac"][k] = torch.linalg.svdvals(
+                        two_sided_matrix(grads[k], ei, -0.5, eigs[k], p["grad_weighting_power"])).numpy()
+                    spec["s_ft_repro"][k] = torch.linalg.svdvals(weighted_matrix(dW, eigs[k], 0.5)).numpy()
+                    spec["s_raw_repro"][k] = torch.linalg.svdvals(dW.double()).numpy()
+                    layer, typ = module_layer_type(k)
+                    # reproduction of the cached pilot (relative error of the top-32 singular values)
+                    repro = {f"{key}_repro_err": float(np.linalg.norm(cached[key][k][:32] - spec[f"{key}_repro"][k][:32])
+                                                       / np.linalg.norm(cached[key][k][:32])) for key in ("s_ft", "s_raw")}
+                    for which, e in (("pilot", ep), ("init", ei)):
+                        mu = e["lam"].numpy()[::-1]
+                        rows.append(dict(task=task, n=n, module=k, layer=layer, type=typ, which=which,
+                                         top1_frac=float(mu[0] / mu.sum()), top5_frac=float(mu[:5].sum() / mu.sum()),
+                                         cond_damped=e["cond_damped"], **repro))
+                torch.save(_to_tensors(spec), path)
+                fp = self.out / "kfac_fout.csv"
+                pd.DataFrame(rows).to_csv(fp, mode="a", header=not fp.exists(), index=False)
+                rows = []
+                print(f"[kfac] {task} n={n}: pilot steps {res['steps']}, dev ce {res['dev_loss']:.4f}", flush=True)
+                self._free(model)
 
     def allocation(self, spec, method, budget_rank) -> dict[str, int]:
         names = spec["names"]
@@ -569,59 +644,89 @@ class E3:
         print("method − reference, paired by (task, n, budget, seed); CE lower is better (AdaLoRA: score only):\n"
               + df[df.group == "all"].round(4).to_string(index=False))
 
+    def _allocations(self, fixed, sp, task, n, method, b) -> list[dict]:
+        """The allocations of `method` at (task, n, budget): the trained ranks files (one per seed) if the method
+        was trained, else the deterministic greedy allocation from the spectra."""
+        r = fixed[(fixed.task == task) & (fixed.n == n) & (fixed.method == method) & (fixed.budget_rank == b)]
+        if len(r):
+            return [json.loads((self.out / f).read_text()) for f in r.ranks_file]
+        return [self.allocation(sp, method, b)]
+
     def predicted_gain(self, fixed, pilots, taus):
-        """Part A/B predicted gain of greedy over uniform at each (task, n, budget), next to the measured one.
-        F(r) = Σ_ℓ tail_ℓ(r_ℓ) + β·Σ_ℓ r_ℓ w_ℓ with β = τ/n (the noise-floor price of a parameter); the ratio
-        F(uniform)/F(greedy) is computed from the weighted pilot spectrum s(ΔW Σ̂^{1/2}) for pilot_greedy and
-        from the raw s(ΔW) for pilot_greedy_raw, each with its own calibrated τ. Measured gains are uniform −
-        greedy (CE: positive = greedy better; score: positive = greedy better), paired by seed.
-        Also: the share of each module's above-floor energy that budget min(budget_ranks) already captures."""
+        """Part A/B predicted gain of an allocation over uniform at each (task, n, budget), next to the measured one.
+        F_M(r) = Σ_ℓ tail_ℓ(r_ℓ) + β·Σ_ℓ r_ℓ w_ℓ, tails from pilot spectrum M, β = scale·τ_M/n (τ_M calibrated for M
+        in rank_prediction on E3's own sweep; `scale` ∈ analysis.floor_scales lowers the noise floor). The ratio
+        F_M(uniform)/F_M(allocation) is computed for every metric M available (s_ft = ΔW Σ̂^{1/2}, s_raw = ΔW, and
+        with `--stage kfac` the two-sided s_kfac, s_grad_kfac) and every allocation method (trained: averaged over the
+        seeds' ranks; untrained greedy methods: prediction only). Measured gains: uniform − method (CE) and method −
+        uniform (score), mean over seeds, so positive = method better. Correlations per (M, method, scale), pooled
+        over trained methods per (M, scale), with permutation p-values. `matched` marks M = the method's own spectrum.
+        Also: share of each module's above-floor energy that budget min(budget_ranks) captures, per M and scale."""
         key = ["task", "n", "budget_rank", "seed"]
-        rows, cap_rows = [], []
+        scales = self.cfg["analysis"].get("floor_scales", [1.0])
+        metrics = [m for m in ("s_ft", "s_raw", "s_kfac", "s_grad_kfac") if m in taus]
+        own = {v: k for k, v in ALLOC_SPECTRUM.items() if k.startswith("pilot") or k.endswith("kfac")}
+        methods = [m for m in ("pilot_greedy", "pilot_greedy_raw", "grad_greedy", "grad_greedy_raw", "adalora_ranks",
+                               "pilot_greedy_kfac", "grad_greedy_kfac")
+                   if m in set(fixed.method) or ALLOC_SPECTRUM.get(m) in metrics]
+        u = fixed[fixed.method == "uniform"][key + ["eval_loss", "eval_score"]]
+        d = fixed[fixed.method.isin(methods)][key + ["method", "eval_loss", "eval_score"]].merge(
+            u, on=key, suffixes=("", "_u"))
+        d["ce_gain"], d["score_gain"] = d.eval_loss_u - d.eval_loss, d.eval_score - d.eval_score_u
+        se = lambda x: x.std() / np.sqrt(len(x))
+        meas = d.groupby(["method", "task", "n", "budget_rank"]).agg(
+            ce_gain=("ce_gain", "mean"), ce_gain_se=("ce_gain", se), score_gain=("score_gain", "mean"),
+            score_gain_se=("score_gain", se))
         b_cap = min(self.cfg["budget_ranks"])
-        for spec_key, method in (("s_ft", "pilot_greedy"), ("s_raw", "pilot_greedy_raw")):
-            u = fixed[fixed.method == "uniform"][key + ["eval_loss", "eval_score"]]
-            d = fixed[fixed.method == method][key + ["eval_loss", "eval_score"]].merge(u, on=key, suffixes=("", "_u"))
-            d["ce_gain"], d["score_gain"] = d.eval_loss_u - d.eval_loss, d.eval_score - d.eval_score_u
-            meas = d.groupby(["task", "n", "budget_rank"]).agg(
-                ce_gain=("ce_gain", "mean"), ce_gain_se=("ce_gain", lambda x: x.std() / np.sqrt(len(x))),
-                score_gain=("score_gain", "mean"), score_gain_se=("score_gain", lambda x: x.std() / np.sqrt(len(x))))
-            tau = taus[spec_key]
-            for (task, n), sp in pilots.items():
-                names = sp["names"]
-                s = [np.sort(np.asarray(sp[spec_key][m], float))[::-1] for m in names]
-                w = np.array([sp["d_in"][m] + sp["d_out"][m] for m in names])
-                beta = tau / sp["n_actual"]
-                for b in self.cfg["budget_ranks"]:
-                    ru, rg = [b] * len(names), [self.allocation(sp, method, b)[m] for m in names]
-                    tu, tg = tail_energy(s, ru), tail_energy(s, rg)
-                    pu, pg = float(np.dot(ru, w)), float(np.dot(rg, w))
-                    fu, fg = tu + beta * pu, tg + beta * pg
-                    m = meas.loc[(task, n, b)] if (task, n, b) in meas.index else pd.Series(dtype=float)
-                    rows.append(dict(spectrum=spec_key, method=method, task=task, n=n, budget_rank=b, tau=tau,
-                                     beta=beta, F_uniform=fu, F_greedy=fg, F_ratio=fu / fg, tail_ratio=tu / tg,
-                                     noise_share_uniform=beta * pu / fu, **m.to_dict()))
-                rg = self.allocation(sp, method, b_cap)
-                for m, x, wl in zip(names, s, w):
-                    above = x[x ** 2 > tau * wl / sp["n_actual"]]
-                    E = float(np.sum(above ** 2))
-                    layer, typ = module_layer_type(m)
-                    cap_rows.append(dict(spectrum=spec_key, task=task, n=n, module=m, layer=layer, type=typ,
-                                         budget_rank=b_cap, r_star=len(above), above_energy=E,
-                                         capture_uniform=float(np.sum(above[:b_cap] ** 2)) / E if E else np.nan,
-                                         capture_greedy=float(np.sum(above[:rg[m]] ** 2)) / E if E else np.nan,
-                                         r_greedy=rg[m]))
+        rows, cap_rows = [], []
+        for (task, n), sp in pilots.items():
+            names = sp["names"]
+            w = np.array([sp["d_in"][m] + sp["d_out"][m] for m in names])
+            allocs = {(meth, b): [[a[m] for m in names] for a in self._allocations(fixed, sp, task, n, meth, b)]
+                      for meth in methods for b in self.cfg["budget_ranks"]
+                      if meth in set(fixed.method) or ALLOC_SPECTRUM.get(meth) in sp}
+            for M in metrics:
+                s = [np.sort(np.asarray(sp[M][m], float))[::-1] for m in names]
+                for scale in scales:
+                    beta = scale * taus[M] / sp["n_actual"]
+                    for (meth, b), rs in allocs.items():
+                        tu, pu = tail_energy(s, [b] * len(names)), b * float(w.sum())
+                        tg = np.mean([tail_energy(s, r) for r in rs])
+                        pg = np.mean([float(np.dot(r, w)) for r in rs])
+                        fu, fg = tu + beta * pu, tg + beta * pg
+                        mm = meas.loc[(meth, task, n, b)] if (meth, task, n, b) in meas.index else pd.Series(dtype=float)
+                        rows.append(dict(spectrum=M, method=meth, matched=own.get(M) == meth, floor_scale=scale,
+                                         task=task, n=n, budget_rank=b, tau=taus[M], beta=beta, F_uniform=fu,
+                                         F_greedy=fg, F_ratio=fu / fg, tail_ratio=tu / tg,
+                                         noise_share_uniform=beta * pu / fu, **mm.to_dict()))
+                    cap_method = own.get(M)
+                    if cap_method is None or (cap_method, b_cap) not in allocs:
+                        continue
+                    rg = allocs[(cap_method, b_cap)][0]
+                    for m, x, wl, rl in zip(names, s, w, rg):
+                        above = x[x ** 2 > scale * taus[M] * wl / sp["n_actual"]]
+                        E = float(np.sum(above ** 2))
+                        layer, typ = module_layer_type(m)
+                        cap_rows.append(dict(spectrum=M, floor_scale=scale, task=task, n=n, module=m, layer=layer,
+                                             type=typ, budget_rank=b_cap, r_star=len(above), above_energy=E,
+                                             capture_uniform=float(np.sum(above[:b_cap] ** 2)) / E if E else np.nan,
+                                             capture_greedy=float(np.sum(above[:rl] ** 2)) / E if E else np.nan,
+                                             r_greedy=rl))
         df = pd.DataFrame(rows)
         df.to_csv(self.out / "predicted_gain.csv", index=False)
         corr = []
-        for spec_key, g in [*df.groupby("spectrum"), ("pooled", df)]:
-            g = g.dropna(subset=["ce_gain"])
-            for pred in ("F_ratio", "tail_ratio"):  # tail_ratio: β = 0, the noise floor ignored
-                for target in ("ce_gain", "score_gain"):
-                    for kind in ("pearson", "spearman"):
-                        r, p = perm_corr(np.log(g[pred]), g[target], kind)
-                        corr.append(dict(spectrum=spec_key, predictor=f"log {pred}", target=target, kind=kind,
-                                         settings=len(g), r=r, p_perm=p))
+        trained = df.dropna(subset=["ce_gain"]) if "ce_gain" in df else df.iloc[:0]
+        for (M, scale), gm in trained.groupby(["spectrum", "floor_scale"]):
+            for meth, g in [*gm.groupby("method"), ("pooled", gm)]:
+                for pred in ("F_ratio", "tail_ratio"):  # tail_ratio: β = 0, does not depend on the scale
+                    if pred == "tail_ratio" and scale != scales[0]:
+                        continue
+                    for target in ("ce_gain", "score_gain"):
+                        for kind in ("pearson", "spearman"):
+                            r, p = perm_corr(np.log(g[pred]), g[target], kind)
+                            corr.append(dict(spectrum=M, method=meth, matched=bool(g.matched.all()),
+                                             floor_scale=scale, predictor=f"log {pred}", target=target, kind=kind,
+                                             settings=len(g), r=r, p_perm=p))
         dc = pd.DataFrame(corr)
         dc.to_csv(self.out / "predicted_gain_corr.csv", index=False)
         cap = pd.DataFrame(cap_rows)
@@ -629,7 +734,7 @@ class E3:
         cap["has_signal"] = cap.r_star > 0
         cap["e_uniform"] = (cap.capture_uniform * cap.above_energy).fillna(0)
         cap["e_greedy"] = (cap.capture_greedy * cap.above_energy).fillna(0)
-        cs = cap.groupby(["spectrum", "task", "n"]).agg(
+        cs = cap.groupby(["spectrum", "floor_scale", "task", "n"]).agg(
             modules=("module", "size"), modules_with_signal=("has_signal", "sum"), r_star_max=("r_star", "max"),
             median_capture_uniform=("capture_uniform", "median"), min_capture_uniform=("capture_uniform", "min"),
             frac_fully_captured=("capture_uniform", lambda x: (x.dropna() >= 1 - 1e-12).mean()),
@@ -638,9 +743,14 @@ class E3:
         cs["energy_share_greedy"] = cs.e_greedy / cs.above_energy.where(cs.above_energy > 0)
         cs = cs.drop(columns=["e_uniform", "e_greedy"]).reset_index()
         cs.to_csv(self.out / "floor_capture_summary.csv", index=False)
-        print("predicted (F_uniform/F_greedy) vs measured gain of greedy over uniform:\n"
-              + df.round(4).to_string(index=False))
-        print("correlation of log F ratio with the measured gain (permutation p, 10k):\n" + dc.round(3).to_string(index=False))
+        print("taus (calibrated on E3's own sweep): " + ", ".join(f"{k}={v:.4g}" for k, v in taus.items()))
+        print("predicted gain F_M(uniform)/F_M(method) − 1 (%), range over settings, by n:\n"
+              + df.assign(g=100 * (df.F_ratio - 1)).groupby(["spectrum", "method", "floor_scale", "n"]).g
+              .agg(["min", "max"]).round(2).unstack("n").to_string())
+        sel = dc[(dc.kind == "spearman") & (dc.target == "ce_gain")]
+        print("Spearman of log F ratio with the measured CE gain (permutation p, 10k):\n"
+              + sel.pivot_table(index=["spectrum", "method", "predictor"], columns="floor_scale",
+                                values=["r", "p_perm"]).round(3).to_string())
         print(f"above-floor energy captured at budget {b_cap}:\n" + cs.round(3).to_string(index=False))
 
     def outlier_diagnosis(self, fixed, pilots):
@@ -655,8 +765,15 @@ class E3:
         out["outlier"] = out.top5_frac > 0.5
         flag = out.set_index(["task", "n", "module"]).sort_index()
         rows, mod_rows = [], []
-        for r in fixed[fixed.method != "full_ft"].itertuples():
-            ranks = json.loads((self.out / r.ranks_file).read_text())
+        entries = [(r, json.loads((self.out / r.ranks_file).read_text()))
+                   for r in fixed[fixed.method != "full_ft"].itertuples()]
+        Row = __import__("collections").namedtuple("Row", "task n budget_rank seed method")
+        for (task, n), sp in pilots.items():  # untrained (K-FAC) greedy allocations: deterministic, seed 0
+            for meth in ("pilot_greedy_kfac", "grad_greedy_kfac"):
+                if ALLOC_SPECTRUM[meth] in sp and meth not in set(fixed.method):
+                    entries += [(Row(task, n, b, fixed.seed.min(), meth), self.allocation(sp, meth, b))
+                                for b in self.cfg["budget_ranks"]]
+        for r, ranks in entries:
             f, sp = flag.loc[(r.task, r.n)], pilots[(r.task, r.n)]
             o = f.outlier.reindex(list(ranks)).fillna(False).to_numpy(bool)
             rk = np.array(list(ranks.values()), float)
@@ -664,7 +781,7 @@ class E3:
             rows.append(dict(task=r.task, n=r.n, budget_rank=r.budget_rank, seed=r.seed, method=r.method,
                              outlier_modules=float(o.mean()), rank_share=rk[o].sum() / rk.sum(),
                              param_share=(rk * w)[o].sum() / (rk * w).sum()))
-            if r.method in ("pilot_greedy", "pilot_greedy_raw") and r.seed == fixed.seed.min():
+            if r.method in ("pilot_greedy", "pilot_greedy_raw", "pilot_greedy_kfac") and r.seed == fixed.seed.min():
                 for (m, k), ob, tf in zip(ranks.items(), o, f.top5_frac.reindex(list(ranks))):
                     layer, typ = module_layer_type(m)
                     mod_rows.append(dict(task=r.task, n=r.n, budget_rank=r.budget_rank, method=r.method, module=m,
@@ -693,7 +810,8 @@ class E3:
         print("share of rank / parameters in outlier-dominated modules (top-5 Σ̂ directions > 50% of trace):\n"
               + df.pivot_table(index=["n", "budget_rank"], columns="method", values="rank_share").round(3).to_string())
         print("pilot_greedy − pilot_greedy_raw rank by module type (mean over layers and tasks):\n"
-              + dm.groupby(["n", "budget_rank", "type"])[["pilot_greedy", "pilot_greedy_raw", "diff"]].mean()
+              + dm.groupby(["n", "budget_rank", "type"])[[c for c in ("pilot_greedy", "pilot_greedy_raw",
+                                                                      "pilot_greedy_kfac", "diff") if c in dm]].mean()
               .round(2).to_string())
 
     def rank_prediction(self, runs, pilots):
@@ -728,8 +846,9 @@ class E3:
             tau = calibrate_tau(*prob[cal_key], flat[cal_key]["r_flat"], ranks)
             if unit == "examples":
                 sp = pilots[cal_key]
-                taus = dict(s_ft=tau, s_raw=calibrate_tau([sp["s_raw"][m] for m in sp["names"]], prob[cal_key][1],
-                                                          sp["n_actual"], flat[cal_key]["r_flat"], ranks))
+                taus = {M: calibrate_tau([sp[M][m] for m in sp["names"]], prob[cal_key][1], sp["n_actual"],
+                                         flat[cal_key]["r_flat"], ranks)
+                        for M in ("s_ft", "s_raw", "s_kfac", "s_grad_kfac") if M in sp}
             for k in keys:
                 s, w, n_eff = prob[k]
                 c, f = curves.loc[k], flat[k]
@@ -779,18 +898,32 @@ class E3:
         for (task, n), sp in pilots.items():
             for m in sp["names"]:
                 layer, typ = module_layer_type(m)
-                for kind, raw, wt, ov in (("ft", "s_raw", "s_ft", "ov_ft"), ("grad", "s_grad_raw", "s_grad", "ov_grad")):
-                    if m not in sp.get(raw, {}):
+                for kind, raw, wt, ov in (("ft", "s_raw", "s_ft", "ov_ft"), ("grad", "s_grad_raw", "s_grad", "ov_grad"),
+                                          ("ft_kfac", "s_raw", "s_kfac", None),
+                                          ("grad_kfac", "s_grad_raw", "s_grad_kfac", None)):
+                    if m not in sp.get(raw, {}) or m not in sp.get(wt, {}):
                         continue
                     rows.append(dict(task=task, n=n, module=m, layer=layer, type=typ, kind=kind,
                                      effrank_raw=effective_rank(sp[raw][m]), effrank_weighted=effective_rank(sp[wt][m]),
                                      r90_raw=energy_rank(sp[raw][m]), r90_weighted=energy_rank(sp[wt][m]),
-                                     **{f"overlap_k{k}": float(v) for k, v in zip(sp["overlap_ks"], sp[ov][m])}))
+                                     **({f"overlap_k{k}": float(v) for k, v in zip(sp["overlap_ks"], sp[ov][m])}
+                                        if ov else {})))
             w = {m: sp["d_in"][m] + sp["d_out"][m] for m in sp["names"]}
             for b in self.cfg["budget_ranks"]:
                 al = {meth: self.allocation(sp, meth, b) for meth, key in ALLOC_SPECTRUM.items() if sp.get(key)}
+                if sp.get("s_ft_repro"):  # the kfac stage's re-run of the pilot: one-sided allocations from its ΔW
+                    rerun = {**sp, "s_ft": sp["s_ft_repro"], "s_raw": sp["s_raw_repro"]}
+                    al["pilot_greedy_rerun"] = self.allocation(rerun, "pilot_greedy", b)
+                    al["pilot_greedy_raw_rerun"] = self.allocation(rerun, "pilot_greedy_raw", b)
                 for x, y in (("pilot_greedy", "pilot_greedy_raw"), ("grad_greedy", "grad_greedy_raw"),
-                             ("pilot_greedy", "grad_greedy"), ("pilot_greedy", "grad_greedy_raw")):
+                             ("pilot_greedy", "grad_greedy"), ("pilot_greedy", "grad_greedy_raw"),
+                             ("pilot_greedy_kfac", "pilot_greedy_raw"), ("pilot_greedy_kfac", "pilot_greedy"),
+                             ("grad_greedy_kfac", "grad_greedy"), ("grad_greedy_kfac", "grad_greedy_raw"),
+                             ("pilot_greedy_kfac", "grad_greedy_kfac"),
+                             # re-run noise baseline, and K-FAC vs the one-sided allocations of the same re-run
+                             ("pilot_greedy", "pilot_greedy_rerun"), ("pilot_greedy_raw", "pilot_greedy_raw_rerun"),
+                             ("pilot_greedy_kfac", "pilot_greedy_rerun"),
+                             ("pilot_greedy_kfac", "pilot_greedy_raw_rerun")):
                     if x in al and y in al:
                         alloc_rows.append(dict(task=task, n=n, budget_rank=b, a=x, b=y,
                                                **alloc_agreement(al[x], al[y], w, b * sum(w.values()))))
@@ -803,9 +936,15 @@ class E3:
         if len(da):
             print(da.groupby(["a", "b", "budget_rank"])[["param_overlap", "rank_corr", "frac_modules_changed"]]
                   .mean().round(3).to_string())
+            k = da[da.a == "pilot_greedy_kfac"].groupby("b").param_overlap.agg(["mean", "min", "max"])
+            if {"pilot_greedy_raw", "pilot_greedy"} <= set(k.index):
+                train_it = bool((k.loc[["pilot_greedy_raw", "pilot_greedy"], "mean"] < 0.7).all())
+                print("pilot_greedy_kfac parameter overlap over all (task, n, budget):\n" + k.round(3).to_string()
+                      + f"\ntrain pilot_greedy_kfac (mean overlap < 0.70 with both pilot_greedy_raw and pilot_greedy): "
+                      + ("YES" if train_it else "no"))
 
 
-STAGES = ["lr", "pilot", "alloc", "sweep", "stability", "eps", "analyze"]
+STAGES = ["lr", "pilot", "alloc", "sweep", "stability", "eps", "kfac", "analyze"]
 
 
 def main():

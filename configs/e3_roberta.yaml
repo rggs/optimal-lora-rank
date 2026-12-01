@@ -48,10 +48,14 @@ lora:
             budget_tol: 0.02, max_search: 6}   # triplet budget searched so params are within ±2% of P
 
 budget_ranks: [8, 2, 32]       # budgets P = r × Σ_l w_l (parameter count of uniform rank r); 8 runs first
-methods: [uniform, pilot_greedy, pilot_greedy_raw, grad_greedy, grad_greedy_raw, adalora, adalora_ranks]
+methods: [uniform, pilot_greedy, pilot_greedy_raw, grad_greedy, grad_greedy_raw, adalora, adalora_ranks, pilot_greedy_kfac]
 # adalora_ranks: AdaLoRA's final per-module ranks (same task, n, seed, budget) trained as plain rsLoRA at the LoRA LR
+# pilot_greedy_kfac: greedy on s(F_out^{1/2} ΔW Σ̂^{1/2}) (needs `--stage kfac`); trained because its allocation overlaps
+# pilot_greedy and pilot_greedy_raw by < 70% of P on average (66% / 69%)
 analysis: {overlap_ks: [1, 4, 8, 16, 32],   # top-k left-singular-subspace overlaps, raw vs weighted
-           grad_damps: [1.0e-4, 1.0e-3, 1.0e-2]}   # ε/(tr Σ̂/d) values for the G·Σ̂^{-1/2} sensitivity check
+           grad_damps: [1.0e-4, 1.0e-3, 1.0e-2],   # ε/(tr Σ̂/d) values for the G·Σ̂^{-1/2} sensitivity check
+           # noise floor τ·w/n at these multiples of the calibrated τ (predicted gain, floor capture)
+           floor_scales: [1.0, 0.25, 0.0625]}
 sweep_ranks: [1, 2, 4, 8, 16, 32, 64, 128]
 stability_ns: [8000]
 rank_prediction:

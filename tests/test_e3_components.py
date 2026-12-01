@@ -203,3 +203,39 @@ def test_perm_corr():
     assert r == pytest.approx(1.0)
     r, p = perm_corr(x, np.random.default_rng(1).random(20), n_perm=500)
     assert p > 0.05
+
+
+def test_output_fisher_and_two_sided_matrix():
+    from optimal_lora_rank.spectra import OutputFisher, sigma_eig, two_sided_matrix
+
+    class Toy(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.lin = torch.nn.Linear(4, 3)
+
+        def forward(self, x, attention_mask):
+            out = self.lin(x)
+            return ((out ** 2).sum(-1) * attention_mask).sum(1).mean()
+
+    torch.manual_seed(0)
+    model, x = Toy(), torch.randn(2, 5, 4)
+    mask = torch.tensor([[1, 1, 1, 0, 0], [1, 1, 1, 1, 1]])
+    with OutputFisher(model, {"lin": model.lin}, "cpu") as fo:
+        model(x=x, attention_mask=mask).backward()
+    out = model.lin(x).detach()[mask.bool()]
+    g = 2 * out  # ∂(per-example loss)/∂out on the kept tokens
+    torch.testing.assert_close(fo.result()["lin"], g.T @ g / 8, rtol=1e-5, atol=1e-6)
+    with torch.no_grad():  # no gradient pass: nothing accumulated
+        with OutputFisher(model, {"lin": model.lin}, "cpu") as fo2:
+            model(x=x, attention_mask=mask)
+    assert fo2.tokens == 0 and float(fo2.result()["lin"].abs().sum()) == 0.0
+
+    A, B, W = torch.randn(3, 6), torch.randn(4, 9), torch.randn(3, 4)
+    F, S = A @ A.T / 6, B @ B.T / 9
+    ef, es = sigma_eig(F, 1e-3), sigma_eig(S, 1e-3)
+
+    def mpow(M, e, p):
+        return e["Q"] @ torch.diag((e["lam"] + e["eps"]) ** p) @ e["Q"].T
+
+    ref = torch.linalg.svdvals(mpow(F, ef, 0.5) @ W.double() @ mpow(S, es, -0.5))
+    torch.testing.assert_close(torch.linalg.svdvals(two_sided_matrix(W, ef, 0.5, es, -0.5)), ref)

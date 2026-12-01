@@ -4,6 +4,7 @@ fixed budget,adalora_ranks,81,0
 fixed budget,grad_greedy,81,0
 fixed budget,grad_greedy_raw,81,0
 fixed budget,pilot_greedy,81,0
+fixed budget,pilot_greedy_kfac,81,0
 fixed budget,pilot_greedy_raw,81,0
 fixed budget,uniform,81,0
 pilot,full_ft,9,0

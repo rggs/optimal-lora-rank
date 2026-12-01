@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 run_model () {
   local cfg=$1 dir=$2; shift 2
   uv run python -m optimal_lora_rank.e3 --config "$cfg" --stage lr --set "$@"
-  uv run python -m optimal_lora_rank.e3 --config "$cfg" --stage pilot alloc sweep stability eps analyze --set "$@"
+  uv run python -m optimal_lora_rank.e3 --config "$cfg" --stage pilot kfac alloc sweep stability eps analyze --set "$@"
   uv run python -m optimal_lora_rank.plots e3 --dir "$dir"
 }
 

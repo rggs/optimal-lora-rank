@@ -15,7 +15,7 @@ Every run is driven by a YAML config in `configs/`, uses fixed seeds, and writes
 
 ```bash
 uv sync            # Python 3.13, torch (CUDA wheels), transformers, peft, datasets
-uv run pytest      # 116 tests, ~10 s (the E3 component tests need a CUDA GPU)
+uv run pytest      # 117 tests, ~10 s (the E3 component tests need a CUDA GPU)
 ```
 
 ## Layout
@@ -25,7 +25,8 @@ src/optimal_lora_rank/
   rrr.py         closed-form reduced-rank regression, exact population risk, block-rank ERM (BCD)
   allocation.py  greedy s²/w allocator, uniform, envelope closed form, random, B2 formula, Part A predictors
   synthetic.py   Gaussian problems with a prescribed spectrum for Δ*Σ^{1/2}
-  spectra.py     forward-hook second moments Σ̂, gradient at init, weighted spectra, power-law fits
+  spectra.py     forward-hook second moments Σ̂, output-gradient Fisher F_out (K-FAC), gradient at init,
+                 weighted spectra, power-law fits
   data.py        GLUE / GSM8K loading, subsampling, collation
   models.py      target-module discovery, LoRA with per-module ranks (peft rank_pattern), AdaLoRA
   training.py    the single training recipe (AdamW, warmup + linear decay, bf16 autocast, early stopping)
@@ -57,29 +58,30 @@ through as overrides.
 | | `e3/roberta/e3_pred_vs_best.png` | Part A predicted rank vs the onset of the flat region of the sweep |
 | | `e3/roberta/e3_flat_region.png` | does Part A predict the flat region? CE vs rank, and the share of above-noise-floor pilot energy left beyond each rank |
 | | `e3/roberta/e3_focus_n500_b2.png` | **focus:** every method at n = 500 and budget 2, each seed shown, CE and score (AdaLoRA: score only) |
-| | `e3/roberta/e3_allocations_b{2,8,32}.png` | the seven allocation methods at each budget, CE and score, mean ± std over seeds (× = collapsed run, kept; AdaLoRA in the score row only) |
+| | `e3/roberta/e3_allocations_b{2,8,32}.png` | the eight allocation methods at each budget, CE and score, mean ± std over seeds (× = collapsed run, kept; AdaLoRA in the score row only) |
 | | `e3/roberta/e3_ce_vs_params.png`, `e3_score_vs_params.png` | CE / score vs **actual** trainable parameter count, every method; the uniform sweep traces a curve |
 | | `e3/roberta/e3_weighting.png` | ΔW vs ΔW·Σ̂^{1/2} and G vs G·Σ̂^{-1/2}: effective ranks and top-k output-subspace overlap per module |
 | | `e3/roberta/e3_weighting_alloc.png` | how much the greedy allocation changes between weighted, raw and gradient spectra |
 | | `e3/roberta/e3_stability.png` | pilot C² and α fitted on two disjoint halves of the data |
 | | `e3/roberta/summary.csv` | validation CE and score, mean ± std over seeds, and collapse count, for every (task, n, method, rank) |
 | | `methods_vs_uniform.csv` | each method − uniform (and `adalora_ranks` − `adalora`), paired by (task, n, budget, seed): ΔCE, win rates, Δscore, collapses; overall, per n, per budget. `ce_comparable = False` marks AdaLoRA rows (score only) |
-| | `e3/roberta/e3_predicted_gain.png`, `predicted_gain.csv`, `predicted_gain_corr.csv` | predicted gain F(uniform)/F(greedy) from the pilot spectra and noise floor vs the measured CE gain, per (task, n, budget); correlations with permutation p-values |
-| | `floor_capture.csv`, `floor_capture_summary.csv` | per module: Part A r*, above-floor energy, and the share of it that budget 2 captures (uniform and greedy) |
-| | `outlier_share.csv`, `pilot_vs_raw_modules.csv`, `outlier_vs_loss.csv` | share of rank and parameters in outlier-dominated modules per method; `pilot_greedy` vs `pilot_greedy_raw` ranks per module; outlier tilt vs ΔCE |
+| | `e3/roberta/e3_predicted_gain.png`, `predicted_gain.csv`, `predicted_gain_corr.csv` | predicted gain F(uniform)/F(greedy) from the pilot spectra (weighted, raw, K-FAC) and noise floor vs the measured CE gain, per (task, n, budget); correlations with permutation p-values. Every row is repeated at floor scales 1, 1/4, 1/16 (`floor_scale`); the figure shows scale 1 |
+| | `floor_capture.csv`, `floor_capture_summary.csv` | per module and floor scale: Part A r*, above-floor energy, and the share of it that budget 2 captures (uniform and greedy) |
+| | `outlier_share.csv`, `pilot_vs_raw_modules.csv`, `outlier_vs_loss.csv` | share of rank and parameters in outlier-dominated modules per method (including the untrained `grad_greedy_kfac`); `pilot_greedy` vs `pilot_greedy_raw` vs `pilot_greedy_kfac` ranks per module; outlier tilt vs ΔCE |
 | | `collapses.csv` | collapsed runs per method (LR tuning runs are in `lr_sweep*.csv`) |
 | | `rank_prediction.csv`, `rank_prediction_heldout.csv`, `flat_region.csv` | Part A rank prediction per (task, n), held-out error and CE regret, and the flat-region check |
 | | `sigma.csv` | Σ̂ per module: λ_max, λ_min, ε, condition number before and after damping |
 | | `adalora_search.csv` | every AdaLoRA budget-search attempt (triplet budget → parameter count) |
 | | `weighting.csv`, `weighting_alloc.csv` | the per-module numbers behind the two weighting figures |
 | | `e3/roberta/e3_grad_eps.png`, `grad_eps_alloc.csv`, `sigma_outliers.csv` | G·Σ̂^{-1/2} allocation overlap across ε values; share of tr(Σ̂) in the top-1/top-5 eigen-directions |
+| | `e3/roberta/e3_kfac_alloc.png`, `kfac_fout.csv` | allocation overlap of the K-FAC spectra with the one-sided ones, against the pilot re-run baseline; per-module F_out top-1/top-5 trace share, damped condition number, and the re-run's spectrum reproduction error |
 | | `runs.csv`, `fits.csv`, `stability*.csv`, `lr*.json`, `lr_sweep*.csv` | raw logs |
 | `QWEN=1 scripts/run_e3.sh` | the same files under `e3/qwen/` | Qwen2.5-0.5B on GSM8K |
 
 To redraw figures without rerunning: `uv run python -m optimal_lora_rank.plots {e1,e2,e3} --dir <results dir>`.
 
 E3 stages can also be run one at a time:
-`uv run python -m optimal_lora_rank.e3 --config configs/e3_roberta.yaml --stage {lr,pilot,alloc,sweep,stability,eps,analyze}`.
+`uv run python -m optimal_lora_rank.e3 --config configs/e3_roberta.yaml --stage {lr,pilot,kfac,alloc,sweep,stability,eps,analyze}`.
 Each stage skips runs already in `runs.csv` and reuses the pilot caches in `spectra/`.
 
 ## Compute
@@ -90,7 +92,7 @@ Hardware: one RTX 5070 Ti (16 GB), not the 24 GB the spec assumed.
 |---|---|---|
 | E1 | 2 bases × 3 α × 5 seeds × 6 n | 13 s on an idle machine (48 min when rerun next to E3 and another CPU-heavy job) |
 | E2 | 5 seeds × 3 n × 3 budgets × 10 allocations + 21 B2 runs | 1 min 45 s idle with 7 allocations (35 min for the final 10-allocation run, next to E3) |
-| E3 roberta | LR tuning (2 families × 4 LRs × 3 ranks × 3 seeds = 72 runs) + 9 full-FT pilots + 3 half-data pilot pairs + 3 tasks × 3 n × 3 seeds × (6 methods × 3 budgets + 8-rank sweep), minus duplicates = 702 runs, plus 112 aborted AdaLoRA budget-search attempts; then the `adalora_ranks` control (3 × 3 × 3 seeds × 3 budgets = 81 runs) | 7 h 42 min (`results/logs/e3_roberta.log`) + 35 min for the control (`results/logs/e3_adalora_ranks.log`); the archived first run took 7 h 0 min |
+| E3 roberta | LR tuning (2 families × 4 LRs × 3 ranks × 3 seeds = 72 runs) + 9 full-FT pilots + 3 half-data pilot pairs + 3 tasks × 3 n × 3 seeds × (6 methods × 3 budgets + 8-rank sweep), minus duplicates = 702 runs, plus 112 aborted AdaLoRA budget-search attempts; then the `adalora_ranks` control (3 × 3 × 3 seeds × 3 budgets = 81 runs); then the `kfac` stage (9 pilot re-runs with backward hooks) and `pilot_greedy_kfac` (81 runs) | 7 h 42 min (`results/logs/e3_roberta.log`) + 35 min for the control (`results/logs/e3_adalora_ranks.log`) + 13 min for `kfac` (`e3_kfac.log`) + 37 min for `pilot_greedy_kfac` (`e3_kfac_train.log`); the archived first run took 7 h 0 min |
 | E3 Qwen | the same structure, 1 task | not run (est. 1–2 GPU-days) |
 
 E1 and E2 are float64 NumPy on small matrices (BCD is thousands of tiny eigendecompositions), so they run on
@@ -216,6 +218,8 @@ the CPU: a consumer GPU does float64 at 1/64 rate, and float32 would blur the ex
   `adalora_ranks`, a control: the final per-module ranks of the `adalora` run at the same (task, n, seed,
   budget), trained as plain rsLoRA under the shared protocol (LoRA LR, CE checkpoint selection). It separates
   AdaLoRA's allocation from its training (SVD parameterization, pruning schedule, 40× LR, late checkpoint).
+  `pilot_greedy_kfac` (greedy on the two-sided s(F_out^{1/2}·ΔW·Σ̂^{1/2}), below) was added afterwards,
+  because its allocation overlapped both `pilot_greedy` and `pilot_greedy_raw` by less than 70%.
   The spec did not fix the E3 budgets; we use three. The two unweighted variants are added
   to measure whether the Σ̂ weighting matters (see below).
 - **n means training examples (sequences)**, not tokens, everywhere: the subsample size, the 1/n in the Part A
@@ -244,6 +248,19 @@ the CPU: a consumer GPU does float64 at 1/64 rate, and float32 would blur the ex
   at initialization G = −Δ*Σ, so G·Σ^{-1/2} = −Δ*Σ^{1/2}, the weighted target. `grad_greedy_raw` uses s(G).
   (`pilot.grad_weighting_power: 0.5` gives the literal G·Σ̂^{1/2} instead.) G is the mean gradient over the
   training subsample at W0, which includes the randomly initialized classifier head (fixed seed).
+- **Two-sided (K-FAC) weighting** (`--stage kfac`, `kfac_fout.csv`). Part A's Σ̂^{1/2} weights only the input
+  side; under the K-FAC approximation the loss Hessian of a linear module is Σ_in ⊗ F_out, with F_out = E[g gᵀ]
+  and g the gradient of the loss w.r.t. the module's output, per token. So the loss-weighted error of ΔW is
+  ‖F_out^{1/2}·ΔW·Σ̂^{1/2}‖_F². F_out is collected with backward (tensor) hooks on each module's output, over the
+  non-padding tokens, each per-token gradient scaled by the batch size (so it is the gradient of that token's
+  sequence-mean loss, independent of batching), and damped like Σ̂ (ε = 1e-4·tr/d). Two versions: F_pilot,
+  averaged over every step of the full fine-tune pilot (train mode, dropout on), and F_W0, from the same
+  gradient pass at W0 that gives G (random head). The stage re-runs each pilot with the same seed and data, so
+  ΔW is the same as the cached pilot's up to GPU nondeterminism (median relative error of the top 32 singular
+  values 3%; the re-run allocations share 97–98% of parameters with the cached ones on average, minimum 90%,
+  which is the noise floor for every overlap below). Spectra: `s_kfac` = s(F_pilot^{1/2}·ΔW·Σ̂^{1/2}) and the
+  gradient analogue `s_grad_kfac` = s(F_W0^{-1/2}·G·Σ̂^{-1/2}) (for a quadratic loss at W0, G ≈ −F·Δ*·Σ, so this
+  recovers F^{1/2}Δ*Σ^{1/2}). q/k/v share Σ̂ but each has its own F_out.
 - **Weighting analysis** (`weighting.csv`, `e3_weighting*.png`): per module and (task, n), the effective rank
   exp(H(p)), p_i = s_i²/Σs², and the 90%-energy rank of ΔW vs ΔW·Σ̂^{1/2} and of G vs G·Σ̂^{-1/2}; the overlap
   ‖U_kᵀU'_k‖_F²/k of their top-k left singular subspaces (the output directions a rank-k B matrix spans; the
@@ -311,6 +328,12 @@ the CPU: a consumer GPU does float64 at 1/64 rate, and float32 would blur the ex
   Because the minimum of eight noisy means is biased low, that 1-SE test is strict; the main test is
   `flat_by_slope`: the OLS slope of per-run CE on log₂ r over the ranks ≥ `floor_rank` (one point per seed and
   rank) is within 2 standard errors of zero.
+- **Which noise floor.** Every floor in the predicted-gain and floor-capture analyses is τ·w_ℓ/n with τ
+  **calibrated on E3 itself** (SST-2, n = 2000, to its r_flat = 1; the smallest τ that predicts rank 1), one τ
+  per spectrum: 0.0188 (weighted), 0.0079 (raw), 6.3e-6 (K-FAC), 79 (gradient K-FAC). It is not the theoretical
+  256σ²/n (σ² is not defined for cross-entropy) and not E1's c. Because r_flat = 1 pins τ at the edge of its
+  interval, the analyses are repeated with the floor at 1/4 and 1/16 of the calibrated value
+  (`analysis.floor_scales`).
 - **Predicted gain of greedy over uniform** (`predicted_gain.csv`): for each (task, n, budget), F(r) =
   Σ_ℓ Σ_{i>r_ℓ} s_{ℓ,i}² + β·Σ_ℓ r_ℓw_ℓ with β = τ/n, the Part A objective (approximation error plus the
   noise-floor price of each parameter). F(uniform)/F(greedy) is computed twice: from the weighted spectrum
@@ -318,7 +341,9 @@ the CPU: a consumer GPU does float64 at 1/64 rate, and float32 would blur the ex
   the same way (SST-2 n = 2000, to r_flat = 1: τ = 0.0188 weighted, 0.0079 raw). The allocations are the ones
   actually trained. The measured gains are uniform − greedy (CE) and greedy − uniform (score), paired by seed, so
   positive = greedy better. Correlations are over the 27 settings per spectrum, Pearson and Spearman, with
-  two-sided permutation p-values (10,000 permutations). `tail_ratio` is the same ratio with β = 0.
+  two-sided permutation p-values (10,000 permutations). `tail_ratio` is the same ratio with β = 0. The same is
+  done for `s_kfac` with `pilot_greedy_kfac`; every spectrum is also scored against every other method's
+  allocation (`matched = False`), and `pooled` correlates over all methods at once.
 - **Floor capture at budget 2** (`floor_capture*.csv`): per module, the above-floor energy Σ_{s_i² > τw/n} s_i²,
   and the share of it in the top 2 directions (uniform rank 2) or in the top r_ℓ (the greedy allocation at
   budget 2). Modules with no above-floor direction are counted but have no share.
@@ -335,7 +360,7 @@ the CPU: a consumer GPU does float64 at 1/64 rate, and float32 would blur the ex
   grid (the analysis warns), but the top three are within 0.2 points; the dev CE ranks 2e-4 first (0.247 vs
   0.249). AdaLoRA: 0.911 / 0.920 / **0.921** / 0.918 at 5e-4 / 1e-3 / 2e-3 / 3e-3 → 2e-3, the same as in the
   archived run.
-- **Collapses:** none in any of the 783 runs (702 + the 81-run control; `collapses.csv`), against 22 of 630 in
+- **Collapses:** none in any of the 864 runs (702 + the 81-run control + 81 `pilot_greedy_kfac`; `collapses.csv`), against 22 of 630 in
   the archived run at 5e-4.
 - **Budgets:** uniform is exact, greedy allocations within 0.3% below P, AdaLoRA 0.982–1.019·P, `adalora_ranks`
   0.981–1.019·P (same ranks, without AdaLoRA's one singular value per rank).
@@ -350,9 +375,11 @@ the CPU: a consumer GPU does float64 at 1/64 rate, and float32 would blur the ex
   | `grad_greedy_raw` (s(G)) | −0.0004 ± 0.0022 | 47% | −0.05 ± 0.12 |
   | `adalora` | not comparable (see below) | — | **+0.96 ± 0.17** |
   | `adalora_ranks` (AdaLoRA's final ranks, trained as rsLoRA) | +0.0019 ± 0.0025 | 51% | −0.17 ± 0.11 |
+  | `pilot_greedy_kfac` (s(F_out^½·ΔW·Σ̂^½)) | **+0.0133 ± 0.0028** | 32% | **−0.67 ± 0.13** |
 
   The same holds at n = 500 and at budget 2 (`e3_focus_n500_b2.png`): every greedy ΔCE is within 1.6 SE of 0
-  (n = 500: −0.007 to +0.003; budget 2: −0.000 to +0.004). The one consistent sign is against the theory's rule:
+  (n = 500: −0.007 to +0.003; budget 2: −0.000 to +0.004). The exception is `pilot_greedy_kfac`, the only
+  allocation clearly worse than uniform (below). The one consistent sign is against the theory's rule:
   `pilot_greedy` costs about 0.3 points of score, and at n = 8000 it is worse on both metrics (ΔCE +0.007 ± 0.003,
   Δscore −0.43 ± 0.17). This is what the B2 check
   predicts: C_ℓ²/w_ℓ is not flat across modules (`e3_c2_over_w.png`), but under a stable LR the uniform sweep is
@@ -436,3 +463,52 @@ the CPU: a consumer GPU does float64 at 1/64 rate, and float32 would blur the ex
   −0.002 / +0.007. `pilot_greedy` is worse than `pilot_greedy_raw` in 8 of 9 settings at n = 8000. Across all
   27 settings the correlation of the tilt with ΔCE is +0.32 (permutation p = 0.11): same sign as the hypothesis,
   but weak (`outlier_vs_loss.csv`).
+- **Lowering the noise floor (1/4 and 1/16 of the calibrated τ) changes none of this** (`floor_scale` in
+  `predicted_gain*.csv`, `floor_capture_summary.csv`). Weighted spectrum, share of the total above-floor
+  energy that uniform rank 2 captures at n = 8000 (SST-2 / QNLI / MRPC): 95.7 / 98.7 / 99.6% at τ, 94.0 / 98.0 /
+  98.0% at τ/4, 92.7 / 97.5 / 96.9% at τ/16 (n = 2000 at τ/16: 96.5 / 98.9 / 98.6%), even though r*_ℓ now reaches
+  29–90 at n = 8000. The weighted energy is so concentrated that a lower floor admits many directions but little
+  energy. The raw spectrum is not concentrated, and there rank 2 captures much less: at n = 8000, 55 / 58 / 93% at
+  τ, 36 / 40 / 65% at τ/4, 29 / 31 / 47% at τ/16 (n = 2000 at τ/16: 65 / 50 / 75%). The predicted gains grow as the
+  floor drops: weighted, at most 9.0 / 13.7 / 17.9% (n = 8000) at τ / τ/4 / τ/16, and at most 1.4 / 4.0 / 8.1%
+  at n = 500; raw, at most 3.3 / 5.2 / 6.0%. But the correlation with the measured CE gain does not turn
+  positive: weighted (`pilot_greedy`) Spearman −0.42 (p = 0.03), −0.43 (p = 0.03), −0.32 (p = 0.10); raw
+  (`pilot_greedy_raw`) +0.15, −0.06, −0.18 (all p ≥ 0.38); with the score, all |ρ| ≤ 0.20 and p ≥ 0.30. So a lower
+  floor raises the predicted gain from "≈ 0" to "a few percent", which the measurements do not show either.
+- **Two-sided (K-FAC) weighting: different allocation, trained, worse than uniform.**
+  - *F_out.* At W0 (random head) F_out is itself outlier-dominated: its top 5 directions hold a median 66% of
+    tr F_out and more than 50% in 73% of modules; over the pilot trajectory, 44% and 34% of modules. After
+    damping its condition number is a median 1.5×10⁶ at W0 and 3×10⁴ over the pilot (`kfac_fout.csv`).
+  - *Spectra.* s(F^{1/2}·ΔW·Σ̂^{1/2}) is even more concentrated than the one-sided spectrum (effective rank
+    1.3–3.3 by module type). The gradient analogue s(F_W0^{-1/2}·G·Σ̂^{-1/2}) is nearly flat (effective rank
+    223–619): F_W0^{-1/2} multiplies the near-null directions of a 10⁶-conditioned F_W0 by up to 10³, so its
+    spectrum is mostly damping, and its calibrated τ (79) has no meaning. We report it but would not use it.
+  - *Allocation and the training decision* (`weighting_alloc.csv`, `e3_kfac_alloc.png`). `pilot_greedy_kfac`
+    shares 66% of P with `pilot_greedy` (range 60–71% over task, n and budget; rank correlation 0.28) and 69%
+    with `pilot_greedy_raw` (61–77%; 0.38), against 97–98% between the pilot and its re-run. Both means are below
+    the 70% bar, so it was trained (81 runs). It shares 33% with `grad_greedy_kfac` (rank correlation −0.32).
+  - *Outlier share* (`outlier_share.csv`, means over tasks per n and budget). `pilot_greedy_kfac` puts 63–68% of
+    its rank in the outlier-dominated modules, **less than uniform** (73–74%), against 84–88% for `pilot_greedy`
+    and 70–76% for `pilot_greedy_raw`. `grad_greedy_kfac` (untrained) puts 67–89% there. Per module type at
+    n = 8000, budget 32 (K-FAC / `pilot_greedy` / `pilot_greedy_raw` ranks, uniform = 32; means over tasks
+    and layers): value 52 / 29 / 24, attention output 29.5 / 9 / 23, FFN output 31 / 12 / 22; query 15 / 36 / 33,
+    key 20 / 38 / 34, FFN input 37 / 59 / 47. F_out moves rank to the modules whose outputs the loss is most
+    sensitive to (value and the two output projections) and away from query/key.
+  - *Measured result.* `pilot_greedy_kfac` is the only allocation clearly worse than uniform: ΔCE +0.0133 ± 0.0028
+    (uniform wins 68% of the 81 pairs), Δscore −0.67 ± 0.13 points. By n: +0.020 ± 0.006 / +0.005 ± 0.004 /
+    +0.015 ± 0.004 at n = 500 / 2000 / 8000; by budget +0.012 to +0.014; by task +0.013 on all three. It is also
+    worse than `pilot_greedy` (ΔCE +0.011 ± 0.003, Δscore −0.39 ± 0.13) and `pilot_greedy_raw` (+0.011 ± 0.003,
+    −0.56 ± 0.12).
+  - *Predicted vs measured.* The K-FAC spectrum predicts the largest gains of any spectrum (at τ: up to 1.5 / 9.8
+    / 38% at n = 500 / 2000 / 8000; up to 64% at τ/16), and the correlation with the measured gain is null:
+    Spearman +0.10 (p = 0.63) on CE and +0.13 (p = 0.54) on score at τ, +0.12 (p ≥ 0.54) at τ/4 and τ/16. The
+    prediction is large where the measured gain is negative.
+  - *What this says about the outlier tilt.* Removing the tilt toward outlier-dominated modules did not help;
+    the allocation with the least rank there is the worst. Together with the weak tilt–ΔCE correlation above, the
+    `pilot_greedy` loss at n = 8000 is better read as "any allocation far from uniform costs a little", not as a
+    specific failure of Σ̂^{1/2}. Caveats: F_pilot is averaged over a trajectory with dropout and a moving head, not
+    the curvature at the end point; and only one damping (1e-4·tr/d) was tried for F_out.
+- **Multiple comparisons.** Across the predicted-gain analyses we computed well over 100 correlations (4
+  spectra × 7 methods + pooled × 3 floor scales × 2 targets × 2 kinds, plus the tail-only predictor). A handful
+  reach p < 0.05 (e.g. pooled `s_kfac` vs score, Spearman −0.16, p = 0.049), about what chance gives; none of
+  the conclusions above rests on a single one of them.
