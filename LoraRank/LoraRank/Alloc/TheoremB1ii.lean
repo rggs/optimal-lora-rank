@@ -7,8 +7,9 @@ import LoraRank.Alloc.TheoremB1i
 `r^E` is Theorem B1(i)'s greedy on the envelope energies `C_ℓ² i^{−2α_ℓ}`, with threshold
 `τ* = β + μ`. With `τ_P = inf{τ > 0 : g(τ) ≤ P}` and `τ̄ = max(β, τ_P)`, assuming `P > 0`:
 
-1. *Exact form, up to ties at τ\**: `ρ⁺_ℓ(τ*) ≤ r^E_ℓ ≤ ρ_ℓ(τ*)` (`B1ii_item1`). If no taken
-   item sits exactly at `τ*`, then `r^E_ℓ = ρ⁺_ℓ(τ*)` (`B1ii_item1_noTies`).
+1. *Exact form*: `ρ⁺_ℓ(τ*) ≤ r^E_ℓ ≤ ρ_ℓ(τ*)` (`B1ii_item1`), with equality when no envelope
+   direction sits at `τ*` (`B1ii_item1_eq`). If no *taken* item sits exactly at `τ*`, then
+   `r^E_ℓ = ρ⁺_ℓ(τ*)` (`B1ii_item1_noTies`).
 2. *Where the threshold sits*: `β ≤ τ* ≤ τ̄` (`B1ii_item2`).
 3. *The formula is a lower bound*: `r^E_ℓ ≥ ρ̃_ℓ` (`B1ii_item3`), where
    `ρ̃_ℓ = min(m_ℓ, #{i : C_ℓ² i^{−2α_ℓ} ≥ τ_P w_ℓ ∧ C_ℓ² i^{−2α_ℓ} > β w_ℓ})` (`rhoTilde`);
@@ -90,6 +91,22 @@ theorem B1ii_item1 (P : ℝ) (ℓ : ι) :
   simp only [hlt, hle] at h1 h2
   rw [← E.card_lt_energy ℓ (E.τstar_pos P), ← E.card_le_energy ℓ (E.τstar_pos P)]
   exact ⟨h1, h2⟩
+
+/-- **Theorem B1(ii), item 1, equality case (paper form, D8).** If no envelope direction of layer
+`ℓ` sits exactly at `τ*` (`C_ℓ² i^{−2α_ℓ} ≠ τ* w_ℓ` for `i ≤ m_ℓ`), then
+`ρ⁺_ℓ(τ*) = r^E_ℓ = ρ_ℓ(τ*)`. (When greedy rejects an item, that item sits at `τ*`, so in the
+rejected layer this hypothesis fails; `B1ii_item1_noTies` is the sharper exact form.) -/
+theorem B1ii_item1_eq (P : ℝ) (ℓ : ι)
+    (hnt : ∀ i < E.m ℓ, E.energy ℓ i ≠ E.τstar P * E.w ℓ) :
+    E.rhoPlus ℓ (E.τstar P) = E.rE P ℓ ∧ E.rE P ℓ = E.rho ℓ (E.τstar P) := by
+  classical
+  obtain ⟨h1, h2⟩ := E.B1ii_item1 P ℓ
+  have heq : E.rho ℓ (E.τstar P) = E.rhoPlus ℓ (E.τstar P) := by
+    rw [← E.card_lt_energy ℓ (E.τstar_pos P), ← E.card_le_energy ℓ (E.τstar_pos P)]
+    congr 1
+    refine Finset.filter_congr fun i hi => ⟨fun h => lt_of_le_of_ne h fun h' => ?_, le_of_lt⟩
+    exact hnt i (Finset.mem_range.1 hi) h'.symm
+  omega
 
 /-- **Theorem B1(ii), item 1, without ties.** If no taken envelope item has density exactly
 `μ`, then `r^E_ℓ = ρ⁺_ℓ(τ*)`. -/

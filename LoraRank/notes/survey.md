@@ -34,3 +34,17 @@ Pinned: **Mathlib `v4.36.0`**, Lean `leanprover/lean4:v4.36.0` (survey done 2026
   (a) downgrading our pin to v4.32.0 (Mathlib's `SingularValues.lean` already exists there, so Phase 1 would survive), or
   (b) porting AI4SLT forward four Mathlib releases, or vendoring only the files we need (Gaussian Lipschitz concentration → `GaussianOpNormBound`).
 - **Recommendation:** no dependency for Phases 1–2, which are pure linear algebra and need nothing from it. Revisit at the start of Phase 3, when discharging `GaussianOpNormBound`; vendoring the Gaussian-concentration files is likely cheaper than a pin change. That decision goes to the user.
+
+## Phase 3 source texts (fetched 2026-12-09, for verbatim quotes in Hypotheses.lean)
+
+- Vershynin, *HDP* 1st ed.: https://www.math.uci.edu/~rvershyn/papers/HDP-book/HDP-1.pdf
+  (Thm 4.6.1; Def 2.5.6 eq. (2.13); Def 3.2.1; Def 3.4.1; Thm 7.3.1; Cor 7.3.3 has an unspecified c).
+- Vershynin, *Introduction to the non-asymptotic analysis of random matrices*, arXiv:1011.3027
+  (Thm 5.32 Gordon; Prop 5.34 one-sided Gaussian concentration; Cor 5.35 two-sided, 1 − 2e^{−t²/2}).
+  The paper's ‖G‖ ≤ σ(√d₁+√d₂+√(2 log(1/δ))) at probability 1 − δ is the one-sided bound from
+  Thm 5.32 + Prop 5.34 (Cor 5.35's proof), not Cor 5.35's statement.
+- Candès–Plan, arXiv:1001.0339, Lemma 3.1: the net is not asserted to lie in S_r. Containment holds
+  by taking the U, V nets as maximal separated subsets of O_{n,r} (size ≤ (1+6/ε)^{nr} ≤ (9/ε)^{nr} for ε ≤ 1).
+- Mathlib (v4.36) has `stdGaussian`, `Measure.ext_of_charFunDual`, `IsGaussian.map_eq_gaussianReal`,
+  `mgf_gaussianReal`, `HasSubgaussianMGF.measure_ge_le`, `HasLaw`, and covering/packing numbers,
+  but no volumetric bound on packing numbers (the ball net for Lemma B.N must be proved).

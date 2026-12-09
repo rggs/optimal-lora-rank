@@ -68,7 +68,7 @@ T(r) = ∑_{i>r} σᵢ² is `tailSq T r` / `mtailSq A r` (see discrepancies C3).
 | B1(ii) envelope setup; exact counts ρ_ℓ(τ) = min(m,⌊x⌋), ρ⁺_ℓ(τ) = min(m,⌈x⌉−1) (D1 ii-a) | `Envelope`, `Envelope.toProblem`, `card_le_energy`, `card_lt_energy` | 2 | proved (`Alloc/Envelope.lean`) |
 | B1(ii) budget root: g non-increasing and continuous, g(τ̄) ≤ P, g(τ_P) = P if τ_P > 0 | `g_anti`, `g_continuousAt`, `tendsto_g`, `g_le_of_τP_le`, `g_τP_eq` | 2 | proved (`Alloc/BudgetRoot.lean`) |
 | B1(ii) proof of items 2–3: items at density ≥ τ̄ come first and all fit | `mem_greedy_of_ge` | 2 | proved (`Alloc/TheoremB1ii.lean`) |
-| B1(ii) item 1 (r^E = ρ(τ\*) up to ties) | `B1ii_item1` (sandwich), `B1ii_item1_noTies` (= ρ⁺(τ\*)); see D8 | 2 | proved |
+| B1(ii) item 1 (r^E = ρ(τ\*) up to ties) | `B1ii_item1` (sandwich), `B1ii_item1_eq` (equality when no direction sits at τ\*, paper form), `B1ii_item1_noTies` (= ρ⁺(τ\*)); D8 resolved | 2 | proved |
 | B1(ii) item 2 (β ≤ τ\* ≤ τ̄) | `B1ii_item2` | 2 | proved |
 | B1(ii) item 3 (r^E ≥ ρ̃; ρ̃ = ρ(τ_P) if τ_P > β, ρ⁺(β) otherwise) | `B1ii_item3` (`rhoTilde`, `rhoTilde_of_lt`, `rhoTilde_of_le`; helpers `B1ii_item3_rhoPlus`, `B1ii_item3_floor`) | 2 | proved (D6) |
 | B1(ii) item 4 (∑ w(r^E − ρ̃) < ∑ w; r^E = ρ̃ if τ_P ≤ β) | `B1ii_item4` (helpers `B1ii_item4_rhoPlus`, `B1ii_item4_floor`) | 2 | proved (D6, D7) |

@@ -107,7 +107,7 @@ The step "⌈x⌉ − 1 ≥ x − 1" is tight when x is an integer.
 
 ---
 
-## D8. Theorem B1(ii), item 1: "r^E_ℓ = ρ_ℓ(τ\*) up to ties" is off by one in the rejected layer *(wording)*
+## D8. Theorem B1(ii), item 1: "r^E_ℓ = ρ_ℓ(τ\*) up to ties" is off by one in the rejected layer *(resolved: user rewording, 2026-12-09)*
 
 **Problem.** The rejected item's density *defines* τ\*, so it always sits exactly at τ\*.
 ρ_ℓ(τ\*) counts it, but greedy does not take it. So even with no other ties, r^E_ℓ = ρ_ℓ(τ\*) − 1
@@ -119,6 +119,8 @@ B1(i) item 1 restated. `B1ii_item1_noTies` proves r^E_ℓ = ρ⁺_ℓ(τ\*) when
 
 **Proposed wording.** "ρ⁺_ℓ(τ\*) ≤ r^E_ℓ ≤ ρ_ℓ(τ\*). With no taken direction exactly at τ\*,
 r^E_ℓ = ρ⁺_ℓ(τ\*)." No change to the theorem's content.
+
+**Resolution.** Item 1 is now ρ⁺_ℓ(τ\*) ≤ r^E_ℓ ≤ ρ_ℓ(τ\*), with equality when no envelope direction sits at τ\* (`B1ii_item1_eq`). Note: when greedy rejects an item, that item sits at τ\*, so in the rejected layer the equality condition never holds; `B1ii_item1_noTies` (no *taken* direction at τ\*) is the sharper exact form.
 
 ---
 

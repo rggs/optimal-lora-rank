@@ -59,6 +59,7 @@ LoraRank.Envelope.g_le_of_τP_le
 LoraRank.Envelope.g_τP_eq
 LoraRank.Envelope.mem_greedy_of_ge
 LoraRank.Envelope.B1ii_item1
+LoraRank.Envelope.B1ii_item1_eq
 LoraRank.Envelope.B1ii_item1_noTies
 LoraRank.Envelope.B1ii_item2
 LoraRank.Envelope.rhoTilde_of_lt
