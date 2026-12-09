@@ -10,6 +10,17 @@ import LoraRank.LinAlg.WeightedNorm
 import LoraRank.LinAlg.RankInvariance
 import LoraRank.LinAlg.PrincipalSubmatrix
 import LoraRank.LinAlg.ProjectionDiff
+import LoraRank.LinAlg.Adjoint
+import LoraRank.LinAlg.Sqrt
+import LoraRank.PartA.PowerTail
+import LoraRank.PartA.QuadraticStep
+import LoraRank.PartA.RankChoice
+import LoraRank.PartA.Lemma1
+import LoraRank.PartA.TheoremAi
+import LoraRank.PartB.LemmaB1
+import LoraRank.PartB.PilotSpectrum
+import LoraRank.PartB.PilotRule
+import LoraRank.PartB.SqrtCorollaries
 import LoraRank.Alloc.Defs
 import LoraRank.Alloc.Knapsack
 import LoraRank.Alloc.Greedy
@@ -19,3 +30,4 @@ import LoraRank.Alloc.BudgetRoot
 import LoraRank.Alloc.TheoremB1ii
 import LoraRank.Alloc.WeightedAMGM
 import LoraRank.Alloc.TheoremB2
+import LoraRank.Alloc.TheoremB1iiiUpper

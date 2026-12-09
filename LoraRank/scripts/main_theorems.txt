@@ -32,6 +32,11 @@ LoraRank.rank_mul_invertible_left
 LoraRank.submatrix_quadForm_bounds
 LoraRank.submatrix_eigenvalues_mem
 LoraRank.frob_proj_sub_le
+LoraRank.sv_adjoint
+LoraRank.msv_transpose
+LoraRank.msv_bounds_of_mul_transpose
+LoraRank.sqrt_mul_transpose_sqrt
+LoraRank.isUnit_det_sqrt
 # Phase 2: Theorem B1(i)
 LoraRank.AllocProblem.F_eq
 LoraRank.fractional_knapsack_le
@@ -78,3 +83,30 @@ LoraRank.PowerAlloc.S_le
 LoraRank.PowerAlloc.B2_item3
 LoraRank.PowerAlloc.B2_item3_ratio
 LoraRank.PowerAlloc.B2_item4
+# Phase 2: Part A deterministic
+LoraRank.sum_rpow_tail_le
+LoraRank.quadratic_step
+LoraRank.tailSq_le_of_powerLaw
+LoraRank.lemma1
+LoraRank.lemma1_attained
+LoraRank.lemma1_tail
+LoraRank.lemma1_sqrt
+LoraRank.theoremA_i
+# Phase 2: Part B deterministic
+LoraRank.wSq_blockDiagonal
+LoraRank.lemmaB1
+LoraRank.lemmaB1_attained
+LoraRank.lemmaB1_sqrt
+LoraRank.AllocProblem.F_min_le
+LoraRank.Envelope.layer_r0_le
+LoraRank.Envelope.F_r0_le
+LoraRank.Envelope.B1iii_upper
+LoraRank.Envelope.B1iii_upper_max
+LoraRank.pilot_spectrum_sandwich
+LoraRank.pilot_spectrum_sandwich_sqrt
+LoraRank.pilot_term_le
+LoraRank.AllocProblem.F_eq_sum_ite
+LoraRank.AllocProblem.F_isLeast
+LoraRank.B4_item1
+LoraRank.B4_item1_matrix
+LoraRank.B4_item1_sqrt
