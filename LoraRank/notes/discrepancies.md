@@ -72,34 +72,53 @@ The task refers to `paper/proofs.md`. The file is `proofs.md` at the repository 
 
 ---
 
-## D6. Theorem B1(ii), items 3–4: a tie at the noise floor *(statement change; needs sign-off)*
+## D6. Theorem B1(ii), items 3–4: a tie at the noise floor *(resolved: count ρ̃)*
 
-**Location.** `proofs.md`, Theorem B1(ii), items 3 and 4 and the proof of item 3 ("Every item
-with density at least τ̄ is taken, by the argument for item 2").
+**Problem.** Greedy lists only items with C_ℓ²i^{−2α_ℓ} > βw_ℓ (strict). ρ_ℓ(τ) counts
+C_ℓ²i^{−2α_ℓ} ≥ τw_ℓ. So when τ̄ = β, a direction exactly at the floor is counted but never taken.
+Counterexample: L = 1, w = 1, m = 2, α = 1, C² = β = 1, P = 10. Then r^E = 0 but ρ(τ̄) = 1.
 
-**Problem.** Greedy lists only items with ρ > 0, i.e. C_ℓ²i^{−2α_ℓ} > βw_ℓ (strict). ρ_ℓ(τ)
-counts C_ℓ²i^{−2α_ℓ} ≥ τw_ℓ (non-strict, via ⌊·⌋). When τ̄ = β, an envelope direction that sits
-*exactly* at the noise floor is counted by ρ_ℓ(β), but greedy never lists it. If τ̄ > β there is
-no issue, since every counted item then has positive value.
+**First resolution (user, 2026-12-09), superseded.** Use the strict count ρ⁺(τ̄) in items 3–4.
+That fixes the tie but breaks the strict "<" of item 4 (D7).
 
-**Counterexample.** L = 1, w = 1, m = 2, α = 1, C² = β = 1, P = 10. Then g ≤ 2 ≤ P, so τ_P = 0
-and τ̄ = β = 1. Envelope densities are 1 − 1 = 0 and 1/4 − 1 < 0, so greedy takes nothing:
-r^E = 0. But ρ(τ̄) = min(2, ⌊1^{1/2}⌋) = 1. Item 3 (r^E ≥ ρ(τ̄)) fails, and item 4's "gap is 0"
-fails (the gap is −1). Items 1 and 2 are unaffected:
-item 1 is already "up to ties at τ\*", and τ\* = β here.
+**Final resolution (user, 2026-12-09; proofs.md updated).** Items 3–4 use
+ρ̃_ℓ = min(m_ℓ, #{i : C_ℓ²i^{−2α_ℓ} ≥ τ_P w_ℓ and C_ℓ²i^{−2α_ℓ} > βw_ℓ}) (`Envelope.rhoTilde`).
+- ρ̃ = ρ(τ_P) when τ_P > β (`rhoTilde_of_lt`) and ρ̃ = ρ⁺(β) when τ_P ≤ β (`rhoTilde_of_le`).
+- Item 3: r^E_ℓ ≥ ρ̃_ℓ (`B1ii_item3`).
+- Item 4: ∑_ℓ w_ℓ(r^E_ℓ − ρ̃_ℓ) < ∑_ℓ w_ℓ, and r^E = ρ̃ when τ_P ≤ β (`B1ii_item4`, assuming
+  L ≥ 1 and P > 0).
+- The D6 counterexample: τ_P = 0, energies 1, 1/4; none is > β = 1, so ρ̃ = 0 = r^E.
+- The D7 counterexample: τ_P = 1/4 > β = 0.1, energies 1, 1/4, 1/9, …; two are ≥ 1/4 and > 0.1,
+  so ρ̃ = 2 = r^E and the gap is 0 < 1.
 
-**Proposed fix (recommended: option a).**
-- (a) Add to items 3–4 the genericity condition "no envelope direction sits exactly at the
-  noise floor": C_ℓ²i^{−2α_ℓ} ≠ βw_ℓ for all ℓ and 1 ≤ i ≤ m_ℓ. This excludes only a
-  measure-zero set of (C, β).
-- (b) Keep items 3–4 unconditional when τ_P > β. When τ_P ≤ β, state them with the strict count
-  #{i : C_ℓ²i^{−2α_ℓ} > βw_ℓ} in place of ρ_ℓ(β).
-- (c) Let greedy also list zero-value items (ρ ≥ 0). This changes B1(i)'s algorithm, so it is
-  not recommended.
+---
 
-**Minor (same items, no sign-off needed unless you object).** Item 4's strict inequality needs
-L ≥ 1, since with no layers both sides are 0. "g(τ_P) = P whenever τ_P > 0" needs P > 0, since
-for P ≤ 0 the set {g ≤ P} can be empty. The Lean statements assume L ≥ 1 and P > 0.
+## D7. Theorem B1(ii), item 4 with ρ⁺: the strict "<" fails *(resolved by ρ̃, see D6)*
+
+**Problem.** With ρ⁺(τ̄), item 4's "∑_ℓ w_ℓ(r^E_ℓ − ρ⁺_ℓ(τ̄)) < ∑_ℓ w_ℓ" can hold with equality.
+The step "⌈x⌉ − 1 ≥ x − 1" is tight when x is an integer.
+
+**Counterexample.** L = 1, w = 1, m = 10, α = 1, C² = 1, β = 0.1, P = 2. Then g(τ) = τ^{−1/2},
+τ_P = 1/4 > β and x(τ_P) = 2. Greedy takes directions 1 and 2, so r^E = 2, but
+ρ⁺(τ̄) = ⌈2⌉ − 1 = 1: the gap is 1 = ∑w.
+
+**Resolution.** ρ̃ uses the floor count ρ(τ_P) when τ_P > β, which keeps "<" (⌊x⌋ > x − 1). The
+ρ⁺ forms stay in Lean as helpers (`B1ii_item3_rhoPlus`, `B1ii_item4_rhoPlus`, with "≤").
+
+---
+
+## D8. Theorem B1(ii), item 1: "r^E_ℓ = ρ_ℓ(τ\*) up to ties" is off by one in the rejected layer *(wording)*
+
+**Problem.** The rejected item's density *defines* τ\*, so it always sits exactly at τ\*.
+ρ_ℓ(τ\*) counts it, but greedy does not take it. So even with no other ties, r^E_ℓ = ρ_ℓ(τ\*) − 1
+in the rejected layer. Example (the D1 instance): r^E = (1, 2), ρ(τ\*) = (2, 2), ρ⁺(τ\*) = (1, 2).
+
+**What is proved.** `B1ii_item1` proves the sandwich ρ⁺_ℓ(τ\*) ≤ r^E_ℓ ≤ ρ_ℓ(τ\*), which is
+B1(i) item 1 restated. `B1ii_item1_noTies` proves r^E_ℓ = ρ⁺_ℓ(τ\*) when no *taken* item sits at
+τ\*.
+
+**Proposed wording.** "ρ⁺_ℓ(τ\*) ≤ r^E_ℓ ≤ ρ_ℓ(τ\*). With no taken direction exactly at τ\*,
+r^E_ℓ = ρ⁺_ℓ(τ\*)." No change to the theorem's content.
 
 ---
 

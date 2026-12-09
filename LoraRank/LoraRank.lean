@@ -14,3 +14,8 @@ import LoraRank.Alloc.Defs
 import LoraRank.Alloc.Knapsack
 import LoraRank.Alloc.Greedy
 import LoraRank.Alloc.TheoremB1i
+import LoraRank.Alloc.Envelope
+import LoraRank.Alloc.BudgetRoot
+import LoraRank.Alloc.TheoremB1ii
+import LoraRank.Alloc.WeightedAMGM
+import LoraRank.Alloc.TheoremB2

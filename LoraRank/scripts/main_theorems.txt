@@ -47,3 +47,34 @@ LoraRank.AllocProblem.B1i_exact
 LoraRank.AllocProblem.B1i_near
 LoraRank.AllocProblem.vRej_le
 LoraRank.AllocProblem.B1i_nonbinding
+# Phase 2: Theorem B1(ii)
+LoraRank.Envelope.card_le_energy
+LoraRank.Envelope.card_lt_energy
+LoraRank.Envelope.g_le_of_τP_le
+LoraRank.Envelope.g_τP_eq
+LoraRank.Envelope.mem_greedy_of_ge
+LoraRank.Envelope.B1ii_item1
+LoraRank.Envelope.B1ii_item1_noTies
+LoraRank.Envelope.B1ii_item2
+LoraRank.Envelope.rhoTilde_of_lt
+LoraRank.Envelope.rhoTilde_of_le
+LoraRank.Envelope.B1ii_item3
+LoraRank.Envelope.B1ii_item3_rhoPlus
+LoraRank.Envelope.B1ii_item3_floor
+LoraRank.Envelope.B1ii_item4
+LoraRank.Envelope.B1ii_item4_rhoPlus
+LoraRank.Envelope.B1ii_item4_floor
+LoraRank.Envelope.B1ii_commonAlpha
+# Phase 2: Theorem B2
+LoraRank.amgm2_le
+LoraRank.amgm2_eq_iff
+LoraRank.tangent_le
+LoraRank.tangent_eq_iff
+LoraRank.PowerAlloc.B2_item1
+LoraRank.PowerAlloc.B2_item1_prop
+LoraRank.PowerAlloc.rOpt_eq_B1ii
+LoraRank.PowerAlloc.B2_item2
+LoraRank.PowerAlloc.S_le
+LoraRank.PowerAlloc.B2_item3
+LoraRank.PowerAlloc.B2_item3_ratio
+LoraRank.PowerAlloc.B2_item4

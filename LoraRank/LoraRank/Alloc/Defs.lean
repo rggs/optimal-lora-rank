@@ -94,6 +94,11 @@ lemma dens_lt_iff (a : Item ι) (μ : ℝ) :
   have := A.w_pos a.1
   simp only [dens, lt_sub_iff_add_lt', lt_div_iff₀ this]
 
+lemma le_dens_iff (a : Item ι) (μ : ℝ) :
+    μ ≤ A.dens a ↔ (A.β + μ) * A.w a.1 ≤ A.e a.1 a.2 := by
+  have := A.w_pos a.1
+  simp only [dens, le_sub_iff_add_le', le_div_iff₀ this]
+
 /-- Within a layer, density is non-increasing in the index. -/
 lemma dens_anti {ℓ : ι} {i j : ℕ} (h : i ≤ j) : A.dens ⟨ℓ, j⟩ ≤ A.dens ⟨ℓ, i⟩ := by
   simp only [dens]
