@@ -10,3 +10,7 @@ import LoraRank.LinAlg.WeightedNorm
 import LoraRank.LinAlg.RankInvariance
 import LoraRank.LinAlg.PrincipalSubmatrix
 import LoraRank.LinAlg.ProjectionDiff
+import LoraRank.Alloc.Defs
+import LoraRank.Alloc.Knapsack
+import LoraRank.Alloc.Greedy
+import LoraRank.Alloc.TheoremB1i

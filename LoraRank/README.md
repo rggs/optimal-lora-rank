@@ -23,6 +23,7 @@ python3 scripts/check_axioms.py # CI gate: build + `#print axioms` + sorry/axiom
 ## Layout
 
 - `LoraRank/LinAlg/`: Phase 1 linear algebra: min-max for singular values, Weyl, Eckart–Young–Mirsky, multiplicative bounds, nuclear norm and trace duality, weighted norms, principal submatrices, and projection differences. Each file holds one lemma (plus the helpers it needs).
+- `LoraRank/Alloc/`: Phase 2 rank allocation across layers (Theorem B1). `Defs` holds the problem data and F. `Knapsack` holds the fractional-knapsack (LP) bound. `Greedy` defines the greedy-by-density rule with its stop rule. `TheoremB1i` proves Theorem B1(i), items 1–4.
 - `LoraRank/Hypotheses.lean`: the only place unproved ingredients may live, as named, cited `structure`s passed explicitly to theorems.
 - `notes/survey.md`: what Mathlib provides.
 - `notes/blueprint.md`: the map from `proofs.md` to Lean declarations, with status.

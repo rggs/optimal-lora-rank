@@ -54,9 +54,16 @@ T(r) = ∑_{i>r} σᵢ² is `tailSq T r` / `mtailSq A r` (see discrepancies C3).
 | Lemma B.1 (approximation splits by layer) | (planned) `lemmaB1` | 2 | open |
 | Lemma B.N (block-rank net) | (planned) `lemmaBN`, from `Hyp.LowRankNet` | 3 | open |
 | Lemma B.2 (oracle inequality, c₂ = 3072) | (planned) `lemmaB2` | 3 | open |
-| Theorem B1(i).1–4 (greedy: threshold form, exact at used capacity, within one item at P) | (planned) `greedy_*`, fractional-knapsack lemma | 2 | open |
+| B1 setup: F, items, values, densities, greedy order; Step 1 (F = const − value of a prefix selection) | `AllocProblem`, `AllocProblem.F_eq`, `AllocProblem.key` | 2 | proved (`Alloc/Defs.lean`) |
+| B1(i) greedy rule ("take while it fits, stop at the first that does not") | `AllocProblem.greedy`, `rej`, `μ`, `vRej`, `rG`; prefix structure `greedy_mem_iff`; `cost_rG_le`; `lt_cost_rG_add_w_rej`; `rej_eq` | 2 | proved (`Alloc/Greedy.lean`) |
+| B1(i) Step 3: LP relaxation / fractional knapsack (Dantzig) | `fractional_knapsack_le`, `fractional_knapsack_le_capacity` (weak duality with the price μ) | 2 | proved (`Alloc/Knapsack.lean`) |
+| B1(i) Step 2 (prefix constraint is free) | subsumed: rank vectors are 0/1 selections, bounded by `selVal_le` | 2 | proved |
+| B1(i).1 threshold form, and without ties | `B1i_threshold`, `B1i_threshold_noTies` | 2 | proved (`Alloc/TheoremB1i.lean`) |
+| B1(i).2 exact at the budget it uses | `B1i_exact` | 2 | proved |
+| B1(i).3 within v_rej at P; v_rej ≤ s² of one direction | `B1i_near`, `vRej_le` | 2 | proved |
+| B1(i).4 non-binding budget | `B1i_nonbinding` | 2 | proved |
 | Theorem B1(i), final risk display | (planned) | 3 | open |
-| Theorem B1(ii), closed form | (planned) | 2 | **blocked on D1** |
+| Theorem B1(ii), items 1–4 (corrected statement, D1) | (planned) | 2 | open; items 3–4 **await sign-off on D6** |
 | Theorem B1(iii), upper-bound combination (min(r^P, r⁰) trick) | (planned) `B1iii_upper_combination` | 2 | open |
 | Theorem B1(iii), lower bound (product prior + Fano) | (planned) | 4 | open |
 | Theorem B2, items 1–4 (Hölder ×2 with equality cases) | (planned) `theoremB2_*` | 2 | open |

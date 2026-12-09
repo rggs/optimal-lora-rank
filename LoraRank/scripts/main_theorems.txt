@@ -32,3 +32,18 @@ LoraRank.rank_mul_invertible_left
 LoraRank.submatrix_quadForm_bounds
 LoraRank.submatrix_eigenvalues_mem
 LoraRank.frob_proj_sub_le
+# Phase 2: Theorem B1(i)
+LoraRank.AllocProblem.F_eq
+LoraRank.fractional_knapsack_le
+LoraRank.fractional_knapsack_le_capacity
+LoraRank.AllocProblem.greedy_mem_iff
+LoraRank.AllocProblem.cost_rG_le
+LoraRank.AllocProblem.lt_cost_rG_add_w_rej
+LoraRank.AllocProblem.rej_eq
+LoraRank.AllocProblem.selVal_le
+LoraRank.AllocProblem.B1i_threshold
+LoraRank.AllocProblem.B1i_threshold_noTies
+LoraRank.AllocProblem.B1i_exact
+LoraRank.AllocProblem.B1i_near
+LoraRank.AllocProblem.vRej_le
+LoraRank.AllocProblem.B1i_nonbinding
