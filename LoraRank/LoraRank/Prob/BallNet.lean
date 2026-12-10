@@ -9,7 +9,9 @@ Used for the scale coordinates `t ∈ B^{L₊}` in Lemma B.N.
 
 * `card_le_of_separated`: an `ε`-separated finite subset of the unit ball has at most
   `(1 + 2/ε)^d` points (disjoint balls of radius `ε/2` inside the ball of radius `1 + ε/2`).
-* `exists_ball_net`: a maximal separated set is the net.
+* `exists_net_of_subset_ball`: a maximal separated subset of any `A ⊆ B(0,1)` is an `ε`-net
+  of `A` inside `A` with at most `(1 + 2/ε)^d` points (also used for `LowRankNet`).
+* `exists_ball_net`: the case `A = B(0,1)`, with `(3/ε)^d` for `ε ≤ 1`.
 -/
 
 open MeasureTheory Metric Module
@@ -64,22 +66,21 @@ theorem card_le_of_separated {ε : ℝ} (hε : 0 < ε) (C : Finset E) (hC : ∀ 
     _ = (1 + 2 / ε) ^ d := by
       rw [← div_pow]; congr 1; field_simp; ring
 
-/-- **ε-net of the unit ball inside the ball.** For `ε ∈ (0, 1]` there is a finite `N` in the
-closed unit ball with every point of the ball within `ε` of `N` and `|N| ≤ (3/ε)^d`. -/
-theorem exists_ball_net {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) :
-    ∃ N : Finset E, (∀ y ∈ N, ‖y‖ ≤ 1) ∧ (∀ x : E, ‖x‖ ≤ 1 → ∃ y ∈ N, ‖x - y‖ ≤ ε) ∧
-      (N.card : ℝ) ≤ (3 / ε) ^ finrank ℝ E := by
+/-- **ε-net of a subset of the unit ball, inside the subset.** If `A` lies in the closed unit ball
+and `ε > 0`, a maximal `ε`-separated subset of `A` is a finite `ε`-net of `A`, contained in `A`,
+with at most `(1 + 2/ε)^d` points. -/
+theorem exists_net_of_subset_ball {A : Set E} (hA : ∀ x ∈ A, ‖x‖ ≤ 1) {ε : ℝ} (hε : 0 < ε) :
+    ∃ N : Finset E, (∀ y ∈ N, y ∈ A) ∧ (∀ x ∈ A, ∃ y ∈ N, ‖x - y‖ ≤ ε) ∧
+      (N.card : ℝ) ≤ (1 + 2 / ε) ^ finrank ℝ E := by
   classical
   set ε' : ℝ≥0 := ⟨ε, hε.le⟩
-  set A : Set E := closedBall 0 1
   set K : ℕ := ⌊(1 + 2 / ε) ^ finrank ℝ E⌋₊
   -- every finite separated subset of `A` has at most `K` points
   have hfin : ∀ t : Finset E, (t : Set E) ⊆ A → Metric.IsSeparated (ε' : ℝ≥0∞) (t : Set E) →
       t.card ≤ K := by
     intro t htA hsep
     apply Nat.le_floor
-    refine card_le_of_separated hε t (fun x hx => by
-      simpa [A] using htA hx) fun x hx y hy hxy => ?_
+    refine card_le_of_separated hε t (fun x hx => hA x (htA hx)) fun x hx y hy hxy => ?_
     have : (ε' : ℝ≥0∞) < edist x y := hsep hx hy hxy
     rwa [edist_dist, ENNReal.coe_nnreal_eq, ENNReal.ofReal_lt_ofReal_iff_of_nonneg
       (by exact ε'.2)] at this
@@ -100,23 +101,28 @@ theorem exists_ball_net {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) :
     have := Metric.encard_maximalSeparatedSet hpack
     exact Set.encard_ne_top_iff.1 (this ▸ hpack)
   refine ⟨hCfin.toFinset, fun y hy => ?_, fun x hx => ?_, ?_⟩
-  · have := Metric.maximalSeparatedSet_subset (Set.Finite.mem_toFinset hCfin |>.1 hy)
-    simpa [A] using this
-  · obtain ⟨y, hy, hxy⟩ := Metric.isCover_maximalSeparatedSet hpack (x := x) (by simpa [A] using hx)
+  · exact Metric.maximalSeparatedSet_subset (Set.Finite.mem_toFinset hCfin |>.1 hy)
+  · obtain ⟨y, hy, hxy⟩ := Metric.isCover_maximalSeparatedSet hpack (x := x) hx
     refine ⟨y, hCfin.mem_toFinset.2 hy, ?_⟩
     have : edist x y ≤ (ε' : ℝ≥0∞) := hxy
     rw [edist_dist, ENNReal.coe_nnreal_eq, ENNReal.ofReal_le_ofReal_iff (by exact ε'.2)] at this
     rw [← dist_eq_norm]; exact this
-  · have h1 : (hCfin.toFinset.card : ℝ) ≤ (1 + 2 / ε) ^ finrank ℝ E := by
-      refine card_le_of_separated hε _ (fun y hy => ?_) fun x hx y hy hxy => ?_
-      · have := Metric.maximalSeparatedSet_subset (hCfin.mem_toFinset.1 hy)
-        simpa [A] using this
-      · have : (ε' : ℝ≥0∞) < edist x y := Metric.isSeparated_maximalSeparatedSet (ε := ε')
-          (A := A) (hCfin.mem_toFinset.1 hx) (hCfin.mem_toFinset.1 hy) hxy
-        rwa [edist_dist, ENNReal.coe_nnreal_eq, ENNReal.ofReal_lt_ofReal_iff_of_nonneg
-          (by exact ε'.2)] at this
-    refine h1.trans (pow_le_pow_left₀ (by positivity) ?_ _)
-    rw [show (1 : ℝ) + 2 / ε = (ε + 2) / ε by field_simp]
-    exact div_le_div_of_nonneg_right (by linarith) hε.le
+  · refine card_le_of_separated hε _ (fun y hy => ?_) fun x hx y hy hxy => ?_
+    · exact hA y (Metric.maximalSeparatedSet_subset (hCfin.mem_toFinset.1 hy))
+    · have : (ε' : ℝ≥0∞) < edist x y := Metric.isSeparated_maximalSeparatedSet (ε := ε')
+        (A := A) (hCfin.mem_toFinset.1 hx) (hCfin.mem_toFinset.1 hy) hxy
+      rwa [edist_dist, ENNReal.coe_nnreal_eq, ENNReal.ofReal_lt_ofReal_iff_of_nonneg
+        (by exact ε'.2)] at this
+
+/-- **ε-net of the unit ball inside the ball.** For `ε ∈ (0, 1]` there is a finite `N` in the
+closed unit ball with every point of the ball within `ε` of `N` and `|N| ≤ (3/ε)^d`. -/
+theorem exists_ball_net {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) :
+    ∃ N : Finset E, (∀ y ∈ N, ‖y‖ ≤ 1) ∧ (∀ x : E, ‖x‖ ≤ 1 → ∃ y ∈ N, ‖x - y‖ ≤ ε) ∧
+      (N.card : ℝ) ≤ (3 / ε) ^ finrank ℝ E := by
+  obtain ⟨N, hN1, hN2, hN3⟩ :=
+    exists_net_of_subset_ball (A := {x : E | ‖x‖ ≤ 1}) (fun x hx => hx) hε
+  refine ⟨N, hN1, fun x hx => hN2 x hx, hN3.trans (pow_le_pow_left₀ (by positivity) ?_ _)⟩
+  rw [show (1 : ℝ) + 2 / ε = (ε + 2) / ε by field_simp]
+  exact div_le_div_of_nonneg_right (by linarith) hε.le
 
 end LoraRank

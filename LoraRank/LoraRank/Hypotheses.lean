@@ -135,7 +135,11 @@ Deviations (`notes/discrepancies.md`, H3): the net is required to lie **inside**
 does not assert this; its proof gives it when the nets of orthonormal-column matrices are taken as
 maximal separated subsets, which the same volumetric count allows for `ε ≤ 1`), and `ε ∈ (0, 1]`
 (the source leaves the range implicit; for `ε > 9` its bound is below 1). Norms are written
-out: `‖X‖_F² = ∑ᵢⱼ Xᵢⱼ²`. -/
+out: `‖X‖_F² = ∑ᵢⱼ Xᵢⱼ²`.
+
+**Discharged**: `LoraRank.lowRankNet_holds` (`LoraRank/Prob/LowRankNet.lean`) proves it, with the
+net inside `S_r`, via the factorization `X = (XV)Vᵀ` and an operator-norm net of the
+orthonormal-column matrices. -/
 structure LowRankNet : Prop where
   net : ∀ {m n : Type} [Fintype m] [Fintype n] (r : ℕ) (ε : ℝ), 0 < ε → ε ≤ 1 →
     ∃ N : Finset (Matrix m n ℝ),

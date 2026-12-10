@@ -149,3 +149,15 @@ LoraRank.exp_two_div_e_lt
 LoraRank.sum_exp_neg_wcount_le
 LoraRank.B4_step4
 LoraRank.B4_step4_sqrt
+# Phase 3 — LowRankNet discharged
+LoraRank.exists_net_of_subset_ball
+LoraRank.norm_toEuclideanLin_of_orthonormal
+LoraRank.frobSq_mul_transpose_le_opNorm
+LoraRank.exists_stiefel_factor
+LoraRank.lowRankNet_holds
+LoraRank.lemmaBN_card_uncond
+LoraRank.lemmaBN_uncond
+LoraRank.lemmaB2_uncond
+LoraRank.lemmaB2_sqrt_uncond
+LoraRank.B4_step4_uncond
+LoraRank.B4_step4_sqrt_uncond

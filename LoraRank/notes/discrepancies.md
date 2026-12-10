@@ -156,6 +156,15 @@ diagonal factor as *maximal separated subsets* of those sets; the volumetric bou
 net into `S_r` would double `ε` and break Lemma B.2's count `log|𝒩| ≤ 24|r|_w` (hence `c₂ = 3072`),
 so (a) is used as stated.
 
+*Update (discharged).* `lowRankNet_holds` proves H3's statement (net inside `S_r`, `ε ∈ (0,1]`,
+size `(9/ε)^{(m+n+1)r}`). The proof uses two factors instead of the source's three: `X = WVᵀ` with
+`V` the top-`r` right singular vectors (`VᵀV = I`, `XVVᵀ = X`) and `W = XV`, `‖W‖_F = 1`. It
+takes an `ε/2`-net of the Frobenius sphere for `W` and an `ε/2`-net **in operator norm** of
+`{V : VᵀV = I}` (inside the operator-norm unit ball), giving `(1 + 4/ε)^{(m+n)r} ≤ (9/ε)^{(m+n+1)r}`.
+The volumetric count (`card_le_of_separated`) holds for any norm on a finite-dimensional space
+(Haar-measure scaling of balls), and the `V`-net lives in `EuclideanSpace ℝ r →L[ℝ] EuclideanSpace ℝ n`
+with its operator norm.
+
 **H4 `GaussianMaxBound`.** No single cited statement has this form; it is the union bound plus
 the Gaussian Chernoff bound. It is **discharged** (`gaussianMaxBound_holds`, from Mathlib's
 `mgf_gaussianReal` and `HasSubgaussianMGF.measure_ge_le`), so no theorem depends on it.
