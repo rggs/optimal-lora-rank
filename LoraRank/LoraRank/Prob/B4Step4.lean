@@ -111,7 +111,10 @@ variable {κ : Type} [Fintype κ] [DecidableEq κ]
   {d : ι → Type} [∀ ℓ, Fintype (d ℓ)] [∀ ℓ, DecidableEq (d ℓ)]
   {s : Type} [Fintype s] [DecidableEq s]
 
-/-- **Proposition B4, Step 4, bad-set form**: a failure set of measure at most `2.1δ` off which
+/-- *Superseded by `B4_step4_bad_uncond`, which drops `Hyp.LowRankNet`
+(discharged by `lowRankNet_holds`); kept unchanged, as the form proved from the hypothesis.*
+
+**Proposition B4, Step 4, bad-set form**: a failure set of measure at most `2.1δ` off which
 the uniform oracle inequality holds. -/
 theorem B4_step4_bad (hNet : Hyp.LowRankNet)
     {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
@@ -187,7 +190,10 @@ theorem B4_step4_bad (hNet : Hyp.LowRankNet)
   have hω' : ω ∉ bad r := fun h => hω (Set.mem_biUnion hmem h)
   exact hbadgood r ω hω'
 
-/-- **Proposition B4, Step 4 (uniform oracle inequality).** Assume `δ ≤ 1/e` and
+/-- *Superseded by `B4_step4_uncond`, which drops `Hyp.LowRankNet`
+(discharged by `lowRankNet_holds`); kept unchanged, as the form proved from the hypothesis.*
+
+**Proposition B4, Step 4 (uniform oracle inequality).** Assume `δ ≤ 1/e` and
 `log(L/δ) ≤ w_ℓ` for every `ℓ`. On `ℰ₀`, with probability at least `1 − 2.1δ` over the noise,
 simultaneously for every `r` with `r_ℓ ≤ m_ℓ`, every block-rank-`r` empirical risk minimizer
 satisfies `R(Δ̂_r) ≤ 12 ∑_ℓ T_ℓ(r_ℓ) + 3072 σ² (2|r|_w + log(1/δ))/n`. -/
@@ -211,7 +217,10 @@ theorem B4_step4 (hNet : Hyp.LowRankNet)
   obtain ⟨bad, hbad, hgood⟩ := B4_step4_bad hNet μ X hR hdet hn hS₁ hS₂ Δs hσ E₀ hE₀ hδ hδe hw m
   exact one_sub_le_of_compl μ hgood hbad
 
-/-- **Proposition B4, Step 4 with `R_ℓ = Σ_ℓ^{1/2}`** (the paper's form). -/
+/-- *Superseded by `B4_step4_sqrt_uncond`, which drops `Hyp.LowRankNet`
+(discharged by `lowRankNet_holds`); kept unchanged, as the form proved from the hypothesis.*
+
+**Proposition B4, Step 4 with `R_ℓ = Σ_ℓ^{1/2}`** (the paper's form). -/
 theorem B4_step4_sqrt (hNet : Hyp.LowRankNet)
     {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
     (X : Matrix s (Σ ℓ, d ℓ) ℝ) {S : ∀ ℓ, Matrix (d ℓ) (d ℓ) ℝ} (hS : ∀ ℓ, (S ℓ).PosDef)

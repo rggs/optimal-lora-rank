@@ -95,7 +95,10 @@ lemma euclidean_norm_sq {A : Type} [Fintype A] (t : EuclideanSpace ℝ A) :
   rw [EuclideanSpace.norm_sq_eq]
   simp [Real.norm_eq_abs, sq_abs]
 
-/-- **Lemma B.N (block-rank net), cardinality form.** -/
+/-- *Superseded by `lemmaBN_card_uncond`, which drops `Hyp.LowRankNet`
+(discharged by `lowRankNet_holds`); kept unchanged, as the form proved from the hypothesis.*
+
+**Lemma B.N (block-rank net), cardinality form.** -/
 theorem lemmaBN_card (hNet : Hyp.LowRankNet) (s : ι → ℕ) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) :
     ∃ N : Finset (∀ ℓ, Matrix κ (d ℓ) ℝ), (∀ V ∈ N, V ∈ blockSet κ d s) ∧
       (∀ V ∈ blockSet κ d s, ∃ V' ∈ N, ∑ ℓ, frobSq (V ℓ - V' ℓ) ≤ ε ^ 2) ∧
@@ -254,7 +257,10 @@ theorem lemmaBN_card (hNet : Hyp.LowRankNet) (s : ι → ℕ) {ε : ℝ} (hε : 
 /-- `L₊(s) = #{ℓ : s_ℓ ≥ 1}`. -/
 def activeCount (s : ι → ℕ) : ℕ := (univ.filter fun ℓ => 1 ≤ s ℓ).card
 
-/-- **Lemma B.N (block-rank net), the paper's form.** For `ε ∈ (0, 1]` there is an `ε`-net
+/-- *Superseded by `lemmaBN_uncond`, which drops `Hyp.LowRankNet`
+(discharged by `lowRankNet_holds`); kept unchanged, as the form proved from the hypothesis.*
+
+**Lemma B.N (block-rank net), the paper's form.** For `ε ∈ (0, 1]` there is an `ε`-net
 `𝒩 ⊂ 𝒯(s)` in Frobenius norm with
 `log |𝒩| ≤ ∑_ℓ s_ℓ (w_ℓ + 1) log(18/ε) + L₊(s) log(6/ε)`, `w_ℓ = d_ℓ + k`. -/
 theorem lemmaBN (hNet : Hyp.LowRankNet) (s : ι → ℕ) {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) :

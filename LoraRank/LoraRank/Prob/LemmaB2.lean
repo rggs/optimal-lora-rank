@@ -102,7 +102,10 @@ lemma frobInner_smul_transpose_mul {p q r : Type} [Fintype p] [Fintype q] [Finty
   simp only [frobInner, Matrix.smul_apply, smul_eq_mul]
   exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
 
-/-- **Lemma B.2, bad-event form.** There is a set of noise outcomes of probability at most `δ`
+/-- *Superseded by `lemmaB2_bad_uncond`, which drops `Hyp.LowRankNet`
+(discharged by `lowRankNet_holds`); kept unchanged, as the form proved from the hypothesis.*
+
+**Lemma B.2, bad-event form.** There is a set of noise outcomes of probability at most `δ`
 outside of which every block-rank-`r` empirical risk minimizer satisfies the oracle inequality.
 (This form is what the union bound of Proposition B4, Step 4 needs.) -/
 theorem lemmaB2_bad (hNet : Hyp.LowRankNet)
@@ -203,7 +206,10 @@ theorem lemmaB2_bad (hNet : Hyp.LowRankNet)
     nlinarith [sq_nonneg σ, mul_nonneg (sq_nonneg σ) hlogδ]
   linarith
 
-/-- **Lemma B.2 (oracle inequality).** On `ℰ₀`, for every block-rank vector `r`, with
+/-- *Superseded by `lemmaB2_uncond`, which drops `Hyp.LowRankNet`
+(discharged by `lowRankNet_holds`); kept unchanged, as the form proved from the hypothesis.*
+
+**Lemma B.2 (oracle inequality).** On `ℰ₀`, for every block-rank vector `r`, with
 probability at least `1 − δ` over the noise, every block-rank-`r` empirical risk minimizer
 satisfies `R(Δ̂_r) ≤ 12 ∑_ℓ T_ℓ(r_ℓ) + 3072 σ² (|r|_w + log(1/δ))/n`. -/
 theorem lemmaB2 (hNet : Hyp.LowRankNet)
@@ -223,7 +229,10 @@ theorem lemmaB2 (hNet : Hyp.LowRankNet)
   obtain ⟨bad, hbad, hgood⟩ := lemmaB2_bad hNet μ X hR hdet hn hS₁ hS₂ Δs hσ E₀ hE₀ hδ hδ1 r
   exact one_sub_le_of_compl μ hgood hbad
 
-/-- **Lemma B.2 with `R_ℓ = Σ_ℓ^{1/2}`** (the paper's form). -/
+/-- *Superseded by `lemmaB2_sqrt_uncond`, which drops `Hyp.LowRankNet`
+(discharged by `lowRankNet_holds`); kept unchanged, as the form proved from the hypothesis.*
+
+**Lemma B.2 with `R_ℓ = Σ_ℓ^{1/2}`** (the paper's form). -/
 theorem lemmaB2_sqrt (hNet : Hyp.LowRankNet)
     {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
     (X : Matrix s (Σ ℓ, d ℓ) ℝ) {S : ∀ ℓ, Matrix (d ℓ) (d ℓ) ℝ} (hS : ∀ ℓ, (S ℓ).PosDef)

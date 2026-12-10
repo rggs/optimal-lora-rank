@@ -133,22 +133,15 @@ LoraRank.exists_orthonormal_colspace
 LoraRank.lemma2
 LoraRank.lemma2_sqrt
 # Phase 3 — Lemma B.N, Lemma B.2
-LoraRank.lemmaBN_card
-LoraRank.lemmaBN
 LoraRank.frobInner_noise_eq
 LoraRank.lemmaB2_det
 LoraRank.net_to_set
 LoraRank.log48_add_four_log144_le
 LoraRank.log_net_card_le
-LoraRank.lemmaB2_bad
-LoraRank.lemmaB2
-LoraRank.lemmaB2_sqrt
 # Phase 3 — Proposition B4, Step 4
 LoraRank.inv_one_sub_le_exp_two_mul
 LoraRank.exp_two_div_e_lt
 LoraRank.sum_exp_neg_wcount_le
-LoraRank.B4_step4
-LoraRank.B4_step4_sqrt
 # Phase 3 — LowRankNet discharged
 LoraRank.exists_net_of_subset_ball
 LoraRank.norm_toEuclideanLin_of_orthonormal
@@ -158,8 +151,10 @@ LoraRank.lowRankNet_holds
 LoraRank.lemmaBN_card_uncond
 LoraRank.lemmaBN_uncond
 LoraRank.lemmaB2_uncond
+LoraRank.lemmaB2_bad_uncond
 LoraRank.lemmaB2_sqrt_uncond
 LoraRank.B4_step4_uncond
+LoraRank.B4_step4_bad_uncond
 LoraRank.B4_step4_sqrt_uncond
 # Part A without GaussianOpNormBound; Theorem A(i) end-to-end (conditional on the design)
 LoraRank.theoremA_i_gen
@@ -185,7 +180,6 @@ LoraRank.B1iii_upper_risk_joint
 LoraRank.pilotY_quad_le
 LoraRank.msv_pilotY_le
 LoraRank.pilotG_quad
-LoraRank.B4_step4_bad
 LoraRank.B4_step1
 LoraRank.B4_cond
 LoraRank.msv_eq_of_transpose_mul_eq

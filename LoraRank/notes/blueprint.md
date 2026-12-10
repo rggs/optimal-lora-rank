@@ -113,7 +113,7 @@ T(r) = ∑_{i>r} σᵢ² is `tailSq T r` / `mtailSq A r` (see discrepancies C3).
 |---|---|---|---|
 | `Hyp.SampleCovBound` | Vershynin, *HDP*, Thm 4.6.1 (∃ absolute C) | `lemma0`, `model_joint`, all `_joint` theorems | hypothesis (H1); not to be discharged (user decision) |
 | `Hyp.GaussianOpNormBound` | Vershynin 2010, Thm 5.32 + Prop 5.34 (proof of Cor 5.35), one-sided | `lemma2`, `lemma2_sqrt`, `theoremA_i_cond`, `theoremA_i_cond_sqrt` | hypothesis (H2); bypassed (with 3072 for 72) by `lemma2_viaB2` |
-| `Hyp.LowRankNet` | Candès–Plan 2011, Lemma 3.1, net inside S_r, ε ∈ (0,1] | `lemmaBN_card`, `lemmaBN`, `lemmaB2*`, `B4_step4*` | **discharged** (`lowRankNet_holds`, H3) |
+| `Hyp.LowRankNet` | Candès–Plan 2011, Lemma 3.1, net inside S_r, ε ∈ (0,1] | `lemmaBN_card`, `lemmaBN`, `lemmaB2*`, `B4_step4*` (superseded by the `_uncond` forms, which alone are listed in `main_theorems.txt`) | **discharged** (`lowRankNet_holds`, H3) |
 | `Hyp.GaussianMaxBound` | union bound + Gaussian Chernoff | — | **discharged** (`gaussianMaxBound_holds`, H4) |
 | `Hyp.GrassmannianPacking` | Pajor 1998, Prop. 8 (Szarek 1982), lower bound at q = 2 read through a maximal separated set; WLOG c₁ ≤ 8 | `exists_packing_family`, `aii_family`, `theoremA_ii*`, `B1iii_est_floor`, `B1iii_lower*` | hypothesis (H5) |
 | `Hyp.Fano` | Wainwright 2019, Prop. 15.12 + (15.34); Yu 1997, Lemma 3 | `fano_estimation`, `theoremA_ii*`, `B1iii_est_floor`, `B1iii_lower*` | hypothesis (H6) |
