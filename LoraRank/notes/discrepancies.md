@@ -124,6 +124,42 @@ r^E_ℓ = ρ⁺_ℓ(τ\*)." No change to the theorem's content.
 
 ---
 
+## H1–H4. Deviations of the hypotheses from their sources *(Phase 3; recorded as requested)*
+
+Each hypothesis in `LoraRank/Hypotheses.lean` quotes its source verbatim. Deviations:
+
+**H1 `SampleCovBound` (Vershynin, *HDP* 1st ed., Thm 4.6.1).** Stated in the source's generality,
+with the absolute constant `C` quantified existentially. Formalization choices, each equivalent
+to the source's notion: rows are `fun j => A ω i j`, and `⟨Aᵢ, x⟩ = (A *ᵥ x) i`; "isotropic" is
+`E⟨Aᵢ,x⟩² = ‖x‖²` for all `x` (⟺ `E AᵢAᵢᵀ = I`); "`‖Aᵢ‖_ψ₂ ≤ K`" is `E exp(⟨Aᵢ,x⟩²/K²) ≤ 2` for
+unit `x` (⟺ (2.13), whose infimum is attained by monotone convergence); the conclusion is asked
+for every `K > 0` bounding all `‖Aᵢ‖_ψ₂` (⟺ the source's `K = maxᵢ ‖Aᵢ‖_ψ₂`, by monotonicity in
+`K`); independence is `iIndepFun` of the rows. *Note for later:* the paper's proof of Lemma 0
+quotes the theorem in the form `‖(1/n)∑wᵢwᵢᵀ − I‖ ≤ C′K²(√((d₁+t)/n) + (d₁+t)/n)` w.p.
+`1 − 2e^{−t}`, which is (4.22) of the same theorem with `t ↦ √t` and a changed constant; that
+step will be checked when Lemma 0 is derived (not started, per the Phase 3 scope).
+
+**H2 `GaussianOpNormBound` (Gordon + Gaussian concentration).** The paper needs
+`P{‖G‖ > √d₁ + √d₂ + t} ≤ e^{−t²/2}` (Lemma 2 Step 2 with `t = √(2 log(1/δ))`). Vershynin 2010
+Cor. 5.35 states the *two-sided* bound with probability `1 − 2e^{−t²/2}`; using it verbatim would
+turn `log(1/δ)` into `log(2/δ)` in `D_δ`. HDP Cor. 7.3.3 has an unspecified constant `c`. The
+hypothesis therefore states the **upper tail only**, which is what Cor. 5.35's own proof gives
+(Thm 5.32 for `E s_max` + Prop 5.34 for the 1-Lipschitz `s_max`) and what Davidson–Szarek
+(2001, Thm II.13) state; all three are quoted. No change to the paper's statement.
+
+**H3 `LowRankNet` (Candès–Plan 2011, Lemma 3.1).** Two strengthenings, as requested:
+(a) the net lies **inside** `S_r` (rank `≤ r`, unit Frobenius norm); the source asserts only an
+`ε`-net. It holds with the same size: in the source's proof take the nets of `O_{n,r}` and of the
+diagonal factor as *maximal separated subsets* of those sets; the volumetric bound
+`(1 + 6/ε)^{dim} ≤ (9/ε)^{dim}` (for `ε ≤ 3`) applies to them, and `ŪΣ̄V̄ᵀ` with orthonormal
+`Ū, V̄` and unit `Σ̄` is in `S_r`. (b) `ε ∈ (0, 1]` (implicit in the source). Snapping an arbitrary
+net into `S_r` would double `ε` and break Lemma B.2's count `log|𝒩| ≤ 24|r|_w` (hence `c₂ = 3072`),
+so (a) is used as stated.
+
+**H4 `GaussianMaxBound`.** No single cited statement has this form; it is the union bound plus
+the Gaussian Chernoff bound. It is **discharged** (`gaussianMaxBound_holds`, from Mathlib's
+`mgf_gaussianReal` and `HasSubgaussianMGF.measure_ge_le`), so no theorem depends on it.
+
 ## Clarifications (not errors; they affect how statements are written in Lean)
 
 - **C1. Uniformity in Δ\* (Lemma B.2, B1(iii) upper bound).** B1(iii)'s upper bound puts `sup_{Δ*∈𝒜}` *inside* the probability. This needs the good event of Lemma B.2 to depend only on (X, E), not on Δ\*. The proof does give that (the event bounds `φ = sup_{V∈𝒯(2r)} ⟨H, V⟩` and Lemma 0's event), but the paper's statement of Lemma B.2 ("with probability at least 1 − δ") doesn't say it. The Lean statement will name the event explicitly as a function of (X, E).
@@ -135,3 +171,22 @@ r^E_ℓ = ρ⁺_ℓ(τ\*)." No change to the theorem's content.
   - *B1(iii) upper bound* (`Envelope.B1iii_upper`): quantifies over every budget-feasible r^P instead of naming the minimizer of A_P (equivalent). K_α = 256(2 + κ) for any κ ≥ maxₗ 1/(2α_ℓ − 1); `B1iii_upper_max` uses the max itself. U₀ is written with σ²/n = β/256. The interior condition ρ_ℓ ≤ m_ℓ − 1 is not needed for this part.
   - *B4, Step 2* needs "GGᵀ = S_ℓℓ has eigenvalues in [1/2, 3/2] ⇒ σᵢ(G) ∈ [1/√2, √(3/2)]". This uses σᵢ(Gᵀ) = σᵢ(G), which neither Mathlib nor Phase 1 had; it is added as `LinAlg/Adjoint.lean` (`sv_adjoint`, `msv_transpose`).
   - *B4, Step 3*: the Lean proof uses η ≤ 0.33√φ (from η² ≤ (27/256)φ) and gets φ ≤ 3.35 s² for kept directions and s² < 3.54 φ for dropped ones. Both are below 4 (cf. D2).
+
+### C5. Phase 3 statement forms
+
+- **Conditioning on the design.** Lemma 2, Lemma B.2 and B4 Step 4 are stated for a fixed design
+  `X` satisfying `ℰ₀` (the hypotheses `½Σ ≼ Σ̂ ≼ (3/2)Σ`), with probability over the noise only:
+  the paper's "on ℰ₀, with probability at least 1 − δ over the noise". The noise is `E = σE₀`
+  with `E₀` having independent `N(0,1)` entries (`HasLaw E₀ (stdGaussMatrix s k) μ`).
+- **Every minimizer.** The good event says that *every* empirical risk minimizer over the rank
+  constraint satisfies the bound, so it depends only on the noise and needs no measurable
+  selection. Its probability is bounded below as an outer measure (`1 − δ ≤ μ {good}`); the
+  union-bound form (`lemmaB2_bad`: a bad set of measure `≤ δ`) is what B4 Step 4 uses.
+- **Lemma B.N** is proved as `lemmaBN_card` (`|𝒩| ≤ (6/ε)^{|A|} ∏_{ℓ∈A}(18/ε)^{(k+d_ℓ+1)s_ℓ}` over
+  the active blocks `A = {s_ℓ ≥ 1, k ≥ 1, d_ℓ ≥ 1}`) and `lemmaBN` (the paper's log form). Blocks
+  with an empty dimension are zero, like blocks with `s_ℓ = 0`; excluding them changes nothing.
+  The unit-ball net `(3/ε)^{L₊}` inside the ball is proved (volumetric), not assumed.
+- **B4 Step 4** quantifies over the finite set `0 ≤ r_ℓ ≤ m_ℓ`; the paper's bound is
+  `∏ 1/(1 − e^{−w_ℓ})` either way. Its restatement as `24F(r) + c₂σ²log(1/δ)/n` is arithmetic
+  (`2c₂σ²/n = 24β`) and is left to item 2, which is out of the Phase 3 scope.
+- **C2 corollaries**: `lemma2_sqrt`, `lemmaB2_sqrt`, `B4_step4_sqrt` specialize `R` to `Σ^{1/2}`.

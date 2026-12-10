@@ -32,15 +32,18 @@ T(r) = ∑_{i>r} σᵢ² is `tailSq T r` / `mtailSq A r` (see discrepancies C3).
 
 | Paper item | Lean declaration(s) | Phase | Status |
 |---|---|---|---|
-| Lemma 0 (covariance concentration), probabilistic part | `Hyp.SampleCovBound` | 3 | open |
+| Lemma 0 (covariance concentration), probabilistic part | `Hyp.SampleCovBound` stated (HDP Thm 4.6.1, H1); derivation of Lemma 0 from it not started | 3 | open (hypothesis stated) |
 | Lemma 0, deterministic consequence (½‖A‖_Σ² ≤ ‖A‖_Σ̂² ≤ 3/2‖A‖_Σ²) | `wSq_sandwich` | 1 | proved |
 | Lemma 1: min over rank ≤ r of R(Δ) = T(r), attained at [M\*]_r Σ^{-1/2} | `lemma1`, `lemma1_attained` (any R with RRᵀ = Σ); `lemma1_sqrt` (R = Σ^{1/2}) | 2 | proved (`PartA/Lemma1.lean`, `PartB/SqrtCorollaries.lean`) |
 | Lemma 1: tail bound T(r) ≤ C²r^{1−2α}/(2α−1), via ∑_{i>r} i^{−2α} ≤ r^{1−2α}/(2α−1) | `sum_rpow_tail_le` (`PartA/PowerTail.lean`), `tailSq_le_of_powerLaw`, `lemma1_tail` | 2 | proved |
-| Lemma 2, Step 1 (basic inequality) | (planned) | 3 | open |
+| Lemma 2, Step 1 (basic inequality); Steps 3–4 shared with B.2 | `oracle_core` (`frobSq_sub_eq`, `frobSq_mul_transpose`) | 3 | proved (`PartA/Lemma2Det.lean`) |
 | Lemma 2, Step 2 (deterministic part) | `frobInner_le_sqrt_rank` | 1 | proved |
-| Lemma 2, Step 2 (Gaussian ‖G‖_op bound) | `Hyp.GaussianOpNormBound` | 3 | open |
+| Lemma 2, Step 2: Q with orthonormal columns spanning col(X); ⟨E, XUᵀ⟩ = ⟨G, V⟩ ≤ √(2r)‖G‖‖V‖_F; rank(Δ̂ − Δ_r) ≤ 2r | `exists_orthonormal_colspace`, `lemma2_det`, `rank_add_le`, `rank_sub_le` | 3 | proved |
+| Lemma 2, Step 2: G = QᵀE has iid N(0, σ²) entries (rotation invariance) | `map_toMatL2_stdGaussMatrix`, `map_transpose_mul_stdGaussMatrix`, `hasLaw_transpose_mul` | 3 | proved (`Prob/GaussianMatrix.lean`) |
+| Lemma 2, Step 2: ‖G‖_op ≤ σ(√d₁+√d₂+√(2log(1/δ))) w.p. 1−δ | `Hyp.GaussianOpNormBound` (one-sided; H2) | 3 | hypothesis |
 | Lemma 2, Step 3 (a² ≤ b² + 2λ(a+b) ⇒ a² ≤ 4b² + 6λ²) | `quadratic_step` (no sign conditions needed) | 2 | proved (`PartA/QuadraticStep.lean`) |
-| Lemma 2, Step 4 + statement | (planned) `lemma2_oracle` | 3 | open |
+| Lemma 2 (statement: on ℰ₀, w.p. ≥ 1−δ over the noise, every minimizer obeys R ≤ 12T(r) + 72σ²rD_δ/n) | `lemma2` (any R with RRᵀ = Σ), `lemma2_sqrt` (R = Σ^{1/2}) | 3 | proved from `GaussianOpNormBound` (`Prob/Lemma2.lean`) |
+| Lemma 2 combined with Lemma 0 (1 − 2δ overall) | — | 3 | open (needs Lemma 0 from `SampleCovBound`; not in Phase 3 scope) |
 | Theorem A(i), as an implication from Lemma 2's bound (constant 12/(2α−1) + 144) | `theoremA_i`; shared rank-choice calculation `RankChoice.tail_at_ceil_le`, `ceil_le_two_mul`, `floor_mul_rho` | 2 | proved (`PartA/TheoremAi.lean`, `PartA/RankChoice.lean`) |
 | Theorem A(i), boundary cases ρ < 1, ρ > min(d₁,d₂) − 1 | — | — | out of scope (not requested) |
 | Lemma 3 (Grassmannian packing) | `Hyp.GrassmannPacking` | 4 | open |
@@ -54,8 +57,13 @@ T(r) = ∑_{i>r} σᵢ² is `tailSq T r` / `mtailSq A r` (see discrepancies C3).
 |---|---|---|---|
 | Risk split (block-diagonal Σ) | `wSq_blockDiagonal` (blocks `blk`, `stack`) | 2 | proved (`PartB/LemmaB1.lean`) |
 | Lemma B.1 (approximation splits by layer) | `lemmaB1`, `lemmaB1_attained`; `lemmaB1_sqrt` (R_ℓ = Σ_ℓ^{1/2}); tail bound per block via `lemma1_tail` | 2 | proved |
-| Lemma B.N (block-rank net) | (planned) `lemmaBN`, from `Hyp.LowRankNet` | 3 | open |
-| Lemma B.2 (oracle inequality, c₂ = 3072) | (planned) `lemmaB2` | 3 | open |
+| Lemma B.N: unit-ball net of ℝ^{L₊} of size (3/ε')^{L₊} inside the ball (volumetric) | `card_le_of_separated`, `exists_ball_net` | 3 | proved (`Prob/BallNet.lean`) |
+| Lemma B.N (block-rank net) | `lemmaBN_card` (cardinality over active blocks), `lemmaBN` (paper's log form) | 3 | proved from `LowRankNet` (`Prob/LemmaBN.lean`) |
+| Lemma B.2, Step 2 (whitened process H; ⟨E, XUᵀ⟩ = ⟨H, UΣ^{1/2}⟩; ⟨H,V⟩ ~ N(0, ≤ 3/2 σ²n‖V‖²)) | `whiteNoise`, `frobInner_noise_eq`, `map_frobInner_stdGaussMatrix`, `hasLaw_frobInner` | 3 | proved |
+| Lemma B.2, Steps 1, 2, 5 (deterministic) | `lemmaB2_det` (via `oracle_core`) | 3 | proved (`Prob/LemmaB2Det.lean`) |
+| Lemma B.2, Step 3 (net to set, φ ≤ 4/3 max; SVD top/bottom split) | `net_to_set`, `exists_rank_split`, `rank_sub_trunc_le` | 3 | proved |
+| Lemma B.2, Step 4 (Gaussian maximum over the net; log|𝒩| ≤ (4 log 144 + log 48)|r|_w ≤ 24|r|_w) | `gaussianMaxBound_holds`, `log_net_card_le`, `log48_add_four_log144_le` | 3 | proved |
+| Lemma B.2 (oracle inequality, c₂ = 3072) | `lemmaB2`, `lemmaB2_bad` (bad-event form), `lemmaB2_sqrt` | 3 | proved from `LowRankNet` (`Prob/LemmaB2.lean`) |
 | B1 setup: F, items, values, densities, greedy order; Step 1 (F = const − value of a prefix selection) | `AllocProblem`, `AllocProblem.F_eq`, `AllocProblem.key` | 2 | proved (`Alloc/Defs.lean`) |
 | B1(i) greedy rule ("take while it fits, stop at the first that does not") | `AllocProblem.greedy`, `rej`, `μ`, `vRej`, `rG`; prefix structure `greedy_mem_iff`; `cost_rG_le`; `lt_cost_rG_add_w_rej`; `rej_eq` | 2 | proved (`Alloc/Greedy.lean`) |
 | B1(i) Step 3: LP relaxation / fractional knapsack (Dantzig) | `fractional_knapsack_le`, `fractional_knapsack_le_capacity` (weak duality with the price μ) | 2 | proved (`Alloc/Knapsack.lean`) |
@@ -84,7 +92,19 @@ T(r) = ∑_{i>r} σᵢ² is `tailSq T r` / `mtailSq A r` (see discrepancies C3).
 | Proposition B4, Step 1 (pilot error) | uses `submatrix_eigenvalues_mem` (proved) + `Hyp.GaussianOpNormBound` | 3 | open |
 | Proposition B4, Step 2 (spectrum sandwich) | `pilot_spectrum_sandwich`; `pilot_spectrum_sandwich_sqrt` (paper's G = Σ^{-1/2}Σ̂^{1/2}) | 2 | proved (`PartB/PilotSpectrum.lean`) |
 | Proposition B4, Step 3 → item 1: F(r̂) ≤ 4·min F, min F = ∑∑ min(s², βw) (given η_ℓ² ≤ (27/256)βw_ℓ) | `pilot_term_le`, `AllocProblem.F_isLeast`, `B4_item1`; with Step 2 discharged: `B4_item1_matrix`, `B4_item1_sqrt` | 2 | proved (`PartB/PilotRule.lean`) |
-| Proposition B4, Step 4 (weighted union bound) | (planned) | 3 | open |
+| Proposition B4, Step 4 (weighted union bound, 2.1δ; 1/(1−x) ≤ e^{2x}; e^{2/e} < 2.1) | `B4_step4`, `B4_step4_sqrt`, `sum_exp_neg_wcount_le`, `inv_one_sub_le_exp_two_mul`, `exp_two_div_e_lt` | 3 | proved from `LowRankNet` (`Prob/B4Step4.lean`) |
+| Proposition B4, item 2 (R(Δ̂_r̂) ≤ 96 min F + c₂σ²log(1/δ)/n; 1 − 5δ) | — | 3 | open (needs Step 1 and Lemma 0; not in Phase 3 scope) |
+
+## Hypotheses (`LoraRank/Hypotheses.lean`)
+
+| Hypothesis | Source | Used by | Status |
+|---|---|---|---|
+| `Hyp.SampleCovBound` | Vershynin, *HDP*, Thm 4.6.1 (∃ absolute C) | (Lemma 0, not yet derived) | hypothesis (H1) |
+| `Hyp.GaussianOpNormBound` | Vershynin 2010, Thm 5.32 + Prop 5.34 (proof of Cor 5.35), one-sided | `lemma2`, `lemma2_sqrt` | hypothesis (H2) |
+| `Hyp.LowRankNet` | Candès–Plan 2011, Lemma 3.1, net inside S_r, ε ∈ (0,1] | `lemmaBN_card`, `lemmaBN`, `lemmaB2*`, `B4_step4*` | hypothesis (H3) |
+| `Hyp.GaussianMaxBound` | union bound + Gaussian Chernoff | — | **discharged** (`gaussianMaxBound_holds`, H4) |
+
+The per-theorem list is generated by `scripts/check_axioms.py` into `scripts/hypothesis_report.txt`.
 
 ## Backlog (low priority)
 

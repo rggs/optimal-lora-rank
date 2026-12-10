@@ -90,6 +90,50 @@ theorem frobInner_le_sqrt_rank (G V : Matrix m n ℝ) :
         mul_le_mul_of_nonneg_left (mnuc_le_sqrt_rank_mul V) (sv_nonneg _ 0)
     _ = √(V.rank) * msv G 0 * frob V := by ring
 
+lemma frobInner_comm (A B : Matrix m n ℝ) : frobInner A B = frobInner B A := by
+  simp only [frobInner, mul_comm]
+
+/-- `⟨QᵀX, T⟩_F = ⟨X, QT⟩_F`. -/
+lemma frobInner_transpose_mul {k : Type*} [Fintype k] (Q : Matrix m k ℝ) (X : Matrix m n ℝ)
+    (T : Matrix k n ℝ) : frobInner (Qᵀ * X) T = frobInner X (Q * T) := by
+  simp only [frobInner, Matrix.mul_apply, Matrix.transpose_apply, Finset.sum_mul, Finset.mul_sum]
+  calc ∑ l : k, ∑ j : n, ∑ i : m, Q i l * X i j * T l j
+        = ∑ l : k, ∑ i : m, ∑ j : n, Q i l * X i j * T l j :=
+          Finset.sum_congr rfl fun l _ => Finset.sum_comm
+    _ = ∑ i : m, ∑ l : k, ∑ j : n, Q i l * X i j * T l j := Finset.sum_comm
+    _ = ∑ i : m, ∑ j : n, ∑ l : k, X i j * (Q i l * T l j) :=
+          Finset.sum_congr rfl fun i _ => by
+            rw [Finset.sum_comm]
+            exact Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun l _ => by ring
+
+/-- `‖A − B‖_F² = ‖A‖_F² − 2⟨A, B⟩_F + ‖B‖_F²`. -/
+lemma frobSq_sub_eq (A B : Matrix m n ℝ) :
+    frobSq (A - B) = frobSq A - 2 * frobInner A B + frobSq B := by
+  simp only [frobSq, frobInner, Matrix.sub_apply, Finset.mul_sum, ← Finset.sum_sub_distrib,
+    ← Finset.sum_add_distrib]
+  exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+
+lemma frobInner_sub_right (A B C : Matrix m n ℝ) :
+    frobInner A (B - C) = frobInner A B - frobInner A C := by
+  simp only [frobInner, Matrix.sub_apply, mul_sub, Finset.sum_sub_distrib]
+
+/-- `rank (A + B) ≤ rank A + rank B`. -/
+lemma rank_add_le (A B : Matrix m n ℝ) : (A + B).rank ≤ A.rank + B.rank := by
+  have hadd : (A + B).mulVecLin = A.mulVecLin + B.mulVecLin := by
+    ext x : 1; simp
+  rw [Matrix.rank, Matrix.rank, Matrix.rank, hadd]
+  calc finrank ℝ (LinearMap.range (A.mulVecLin + B.mulVecLin))
+      ≤ finrank ℝ ↥(LinearMap.range A.mulVecLin ⊔ LinearMap.range B.mulVecLin) :=
+        Submodule.finrank_mono (LinearMap.range_add_le _ _)
+    _ ≤ _ := Submodule.finrank_add_le_finrank_add_finrank _ _
+
+lemma rank_sub_le (A B : Matrix m n ℝ) : (A - B).rank ≤ A.rank + B.rank := by
+  have h := rank_add_le A (-B)
+  have hneg : (-B).rank = B.rank := by
+    have : (-B).mulVecLin = -B.mulVecLin := by ext x : 1; simp
+    rw [Matrix.rank, Matrix.rank, this, LinearMap.range_neg]
+  rwa [← sub_eq_add_neg, hneg] at h
+
 end Matrix
 
 end LoraRank

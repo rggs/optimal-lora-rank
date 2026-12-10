@@ -111,3 +111,41 @@ LoraRank.AllocProblem.F_isLeast
 LoraRank.B4_item1
 LoraRank.B4_item1_matrix
 LoraRank.B4_item1_sqrt
+# Phase 3 — linear algebra helpers
+LoraRank.rank_add_le
+LoraRank.rank_sub_trunc_le
+LoraRank.exists_rank_split
+LoraRank.frobInner_le_frob_mul
+# Phase 3 — Gaussian facts (proved from Mathlib)
+LoraRank.gaussianMaxBound_holds
+LoraRank.hasSubgaussianMGF_of_hasLaw_gaussian
+LoraRank.map_toMatL2_stdGaussMatrix
+LoraRank.map_transpose_mul_stdGaussMatrix
+LoraRank.hasLaw_transpose_mul
+LoraRank.map_frobInner_stdGaussMatrix
+LoraRank.hasLaw_frobInner
+LoraRank.card_le_of_separated
+LoraRank.exists_ball_net
+# Phase 3 — Lemma 2
+LoraRank.oracle_core
+LoraRank.lemma2_det
+LoraRank.exists_orthonormal_colspace
+LoraRank.lemma2
+LoraRank.lemma2_sqrt
+# Phase 3 — Lemma B.N, Lemma B.2
+LoraRank.lemmaBN_card
+LoraRank.lemmaBN
+LoraRank.frobInner_noise_eq
+LoraRank.lemmaB2_det
+LoraRank.net_to_set
+LoraRank.log48_add_four_log144_le
+LoraRank.log_net_card_le
+LoraRank.lemmaB2_bad
+LoraRank.lemmaB2
+LoraRank.lemmaB2_sqrt
+# Phase 3 — Proposition B4, Step 4
+LoraRank.inv_one_sub_le_exp_two_mul
+LoraRank.exp_two_div_e_lt
+LoraRank.sum_exp_neg_wcount_le
+LoraRank.B4_step4
+LoraRank.B4_step4_sqrt

@@ -7,6 +7,9 @@
    or a declaration in the `LoraRank.Hyp` namespace (LoraRank/Hypotheses.lean).
 3. Fails if any source file outside LoraRank/Hypotheses.lean contains `sorry`, `admit`,
    or an `axiom` declaration, or if Hypotheses.lean contains `sorry`/`admit`.
+4. Reports, per main theorem, the named hypotheses it assumes: the `LoraRank.Hyp.*` structures
+   among the premises of its statement (hypotheses are explicit `Prop`-valued arguments, so they do not
+   show up in `#print axioms`). The table is also written to scripts/hypothesis_report.txt.
 
 Usage:  python3 scripts/check_axioms.py      (from the LoraRank/ project root)
 """
@@ -21,6 +24,26 @@ ROOT = Path(__file__).resolve().parent.parent
 STANDARD = {"propext", "Classical.choice", "Quot.sound"}
 HYP_PREFIX = "LoraRank.Hyp."
 ENV = dict(os.environ, PATH=f"{Path.home()}/.elan/bin:" + os.environ.get("PATH", ""))
+
+
+# A command printing the `LoraRank.Hyp.*` structures assumed as premises of a declaration
+# (binder types of its statement; a structure that is only concluded, e.g. by
+# `gaussianMaxBound_holds`, is not counted).
+HYPS_CMD = """
+open Lean Elab Command Meta in
+elab "#hyps " id:ident : command => do
+  let n := id.getId
+  let env ← getEnv
+  let some ci := env.find? n | throwError "unknown declaration {n}"
+  let hs ← liftTermElabM <| forallTelescope ci.type fun xs _ => do
+    let mut acc : Array Name := #[]
+    for x in xs do
+      for c in (← inferType x).getUsedConstants do
+        if (`LoraRank.Hyp).isPrefixOf c && isStructure env c && !acc.contains c then
+          acc := acc.push c
+    return acc
+  logInfo m!"HYPS {n}: {hs.toList}"
+"""
 
 
 def fail(msg: str) -> None:
@@ -58,8 +81,10 @@ def main() -> None:
              if l.strip() and not l.lstrip().startswith("#")]
     with tempfile.NamedTemporaryFile("w", suffix=".lean", dir=ROOT, delete=False) as f:
         f.write("import LoraRank\n")
+        f.write(HYPS_CMD)
         for n in names:
             f.write(f"#print axioms {n}\n")
+            f.write(f"#hyps {n}\n")
         tmp = f.name
     try:
         r = subprocess.run(["lake", "env", "lean", tmp], cwd=ROOT, env=ENV,
@@ -88,6 +113,19 @@ def main() -> None:
     if bad:
         fail(f"non-standard axioms: {bad}")
     print(f"axiom check: OK ({len(names)} declarations; only standard axioms / LoraRank.Hyp)")
+    hyps = {}
+    for m in re.finditer(r"HYPS (\S+): \[([^\]]*)\]", out):
+        hyps[m.group(1)] = [h.strip() for h in m.group(2).split(",") if h.strip()]
+    missing = [n for n in names if n not in hyps]
+    if missing:
+        fail(f"no hypothesis report for: {missing}")
+    lines = [f"{n}: {', '.join(hyps[n]) or '(none)'}" for n in names]
+    (ROOT / "scripts/hypothesis_report.txt").write_text("\n".join(lines) + "\n")
+    print("hypotheses assumed (LoraRank.Hyp.* structures among the premises):")
+    for n in names:
+        if hyps[n]:
+            print(f"  {n}: {', '.join(hyps[n])}")
+    print(f"  ({sum(1 for n in names if not hyps[n])} of {len(names)} use no hypothesis)")
 
 
 if __name__ == "__main__":

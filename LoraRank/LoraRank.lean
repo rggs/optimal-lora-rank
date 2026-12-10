@@ -12,11 +12,13 @@ import LoraRank.LinAlg.PrincipalSubmatrix
 import LoraRank.LinAlg.ProjectionDiff
 import LoraRank.LinAlg.Adjoint
 import LoraRank.LinAlg.Sqrt
+import LoraRank.LinAlg.RankSplit
 import LoraRank.PartA.PowerTail
 import LoraRank.PartA.QuadraticStep
 import LoraRank.PartA.RankChoice
 import LoraRank.PartA.Lemma1
 import LoraRank.PartA.TheoremAi
+import LoraRank.PartA.Lemma2Det
 import LoraRank.PartB.LemmaB1
 import LoraRank.PartB.PilotSpectrum
 import LoraRank.PartB.PilotRule
@@ -31,3 +33,11 @@ import LoraRank.Alloc.TheoremB1ii
 import LoraRank.Alloc.WeightedAMGM
 import LoraRank.Alloc.TheoremB2
 import LoraRank.Alloc.TheoremB1iiiUpper
+import LoraRank.Prob.GaussianMax
+import LoraRank.Prob.GaussianMatrix
+import LoraRank.Prob.BallNet
+import LoraRank.Prob.LemmaBN
+import LoraRank.Prob.Lemma2
+import LoraRank.Prob.LemmaB2Det
+import LoraRank.Prob.LemmaB2
+import LoraRank.Prob.B4Step4
