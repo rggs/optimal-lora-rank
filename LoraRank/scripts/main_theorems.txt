@@ -193,3 +193,20 @@ LoraRank.msv_pilotM
 LoraRank.measurableSet_B4_event
 LoraRank.B4_joint
 LoraRank.B4_joint_5δ
+# Phase 4 — lower bounds (from Hyp.GrassmannianPacking, Hyp.Fano)
+LoraRank.stdGaussMatrix_map_add
+LoraRank.klDiv_shiftLaw
+LoraRank.klDiv_dataLaw_le
+LoraRank.fano_estimation
+LoraRank.exists_packing_family
+LoraRank.msv_diagMat_le
+LoraRank.le_msv_diagMat
+LoraRank.msv_reindex
+LoraRank.aii_family
+LoraRank.risk_eq_whitened
+LoraRank.theoremA_ii
+LoraRank.theoremA_ii_sqrt
+LoraRank.B1iii_approx_floor
+LoraRank.B1iii_est_floor
+LoraRank.B1iii_lower
+LoraRank.B1iii_lower_sqrt

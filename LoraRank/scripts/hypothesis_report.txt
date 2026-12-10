@@ -176,3 +176,19 @@ LoraRank.msv_pilotM: (none)
 LoraRank.measurableSet_B4_event: (none)
 LoraRank.B4_joint: LoraRank.Hyp.SampleCovBound, LoraRank.Hyp.GaussianOpNormBound
 LoraRank.B4_joint_5δ: LoraRank.Hyp.SampleCovBound, LoraRank.Hyp.GaussianOpNormBound
+LoraRank.stdGaussMatrix_map_add: (none)
+LoraRank.klDiv_shiftLaw: (none)
+LoraRank.klDiv_dataLaw_le: (none)
+LoraRank.fano_estimation: LoraRank.Hyp.Fano
+LoraRank.exists_packing_family: LoraRank.Hyp.GrassmannianPacking
+LoraRank.msv_diagMat_le: (none)
+LoraRank.le_msv_diagMat: (none)
+LoraRank.msv_reindex: (none)
+LoraRank.aii_family: LoraRank.Hyp.GrassmannianPacking
+LoraRank.risk_eq_whitened: (none)
+LoraRank.theoremA_ii: LoraRank.Hyp.GrassmannianPacking, LoraRank.Hyp.Fano
+LoraRank.theoremA_ii_sqrt: LoraRank.Hyp.GrassmannianPacking, LoraRank.Hyp.Fano
+LoraRank.B1iii_approx_floor: (none)
+LoraRank.B1iii_est_floor: LoraRank.Hyp.GrassmannianPacking, LoraRank.Hyp.Fano
+LoraRank.B1iii_lower: LoraRank.Hyp.GrassmannianPacking, LoraRank.Hyp.Fano
+LoraRank.B1iii_lower_sqrt: LoraRank.Hyp.GrassmannianPacking, LoraRank.Hyp.Fano

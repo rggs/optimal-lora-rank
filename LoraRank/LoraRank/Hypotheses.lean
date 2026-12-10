@@ -169,4 +169,46 @@ structure GaussianMaxBound : Prop where
     ∀ t : ℝ, 0 ≤ t →
       μ {ω | ∃ j, t ≤ X j ω} ≤ (Fintype.card ι : ℝ≥0∞) * ENNReal.ofReal (Real.exp (-t ^ 2 / (2 * v)))
 
+/-- **Grassmannian packing** (paper's Lemma 3; Szarek 1982, Pajor 1998). There are absolute
+constants `c₀, c₁ > 0` such that for all integers `1 ≤ r ≤ m/2` there exist `U₁, …, U_N ∈ ℝ^{m×r}`
+with orthonormal columns, `log N ≥ c₁rm`, and `‖U_jU_jᵀ − U_kU_kᵀ‖_F ≥ c₀√r` for `j ≠ k`.
+
+Source (Pajor, *Metric entropy of the Grassmann manifold*, Convex Geometric Analysis, MSRI Publ.
+34, 1998, p. 187), verbatim: "**Proposition 8** (see [S2]). For any integers 1 ≤ k ≤ n such that
+k ≤ n − k, for any q such that 1 ≤ q ≤ ∞ and for every ε > 0, we have
+(c/ε)^d ≤ N(G_{n,k}, σ_q, εk^{1/q}) ≤ (C/ε)^d, where we set d = k(n − k) and c, C > 0 are
+universal constants." Here `N` is the covering number ("the smallest cardinality of an ε-net",
+§1) and `σ_q(E, F) = σ_q(P_E − P_F)`. Lemma 3 is its `q = 2` lower bound read through a maximal
+separated set (which is a net), with `d = r(m − r) ≥ rm/2`; each subspace is represented by an
+orthonormal basis `U_j`, so `P_j = U_jU_jᵀ`. The paper states this derivation and cites rather than
+proves it. `c₁ ≤ 8` is included **without loss of generality** (shrinking `c₁` keeps the statement
+true; decision D4). The Frobenius norm is written out as `√(∑ₐ∑_b (·)²)`. -/
+structure GrassmannianPacking : Prop where
+  bound : ∃ c₀ c₁ : ℝ, 0 < c₀ ∧ 0 < c₁ ∧ c₁ ≤ 8 ∧ ∀ m r : ℕ, 1 ≤ r → 2 * r ≤ m →
+    ∃ (N : ℕ) (U : Fin N → Matrix (Fin m) (Fin r) ℝ),
+      (∀ j, (U j)ᵀ * U j = 1) ∧ c₁ * r * m ≤ Real.log N ∧
+      ∀ j k, j ≠ k → c₀ * √(r : ℝ) ≤
+        √(∑ a, ∑ b, ((U j * (U j)ᵀ - U k * (U k)ᵀ) a b) ^ 2)
+
+/-- **Fano's inequality, standard (testing) form** (Wainwright, *High-Dimensional Statistics*,
+2019, Prop. 15.12 with the mutual-information bound (15.34); Yu, *Assouad, Fano, and Le Cam*,
+1997, Lemma 3; Cover–Thomas Thm 2.10.1). For probability measures `P₁, …, P_N` (`N ≥ 2`) on a
+common space with `KL(P_j ‖ P_k) ≤ b` for all `j, k`, every measurable test `ψ` has average error
+`(1/N) ∑_j P_j(ψ ≠ j) ≥ 1 − (b + log 2)/log N`.
+
+Source form (Wainwright Prop. 15.12, as cited in lecture notes; the book's text was not
+available to us): for `J` uniform on `[M]` and `Z | J = j ∼ P_j`, any test satisfies
+`P[ψ(Z) ≠ J] ≥ 1 − (I(Z; J) + log 2)/log M`, and (15.34) `I(Z; J) ≤ (1/M²) ∑_{j,k} KL(P_j ‖ P_k)`.
+Combining the two, and bounding the average KL by its maximum, gives the statement here; `b` is
+any upper bound on the maximum (equivalent to using the maximum itself). The guard `0 ≤ b` is
+needed: with `b < 0` and all `P_j` equal, the right side would exceed the true value `1 − 1/N`.
+KL is Mathlib's `InformationTheory.klDiv`. -/
+structure Fano : Prop where
+  bound : ∀ {𝒳 : Type} [MeasurableSpace 𝒳] (N : ℕ), 2 ≤ N → ∀ (P : Fin N → Measure 𝒳),
+    (∀ j, IsProbabilityMeasure (P j)) → ∀ b : ℝ, 0 ≤ b →
+    (∀ j k, InformationTheory.klDiv (P j) (P k) ≤ ENNReal.ofReal b) →
+    ∀ ψ : 𝒳 → Fin N, Measurable ψ →
+      1 - (b + Real.log 2) / Real.log N ≤
+        (1 / (N : ℝ)) * ∑ j, (P j {x | ψ x ≠ j}).toReal
+
 end LoraRank.Hyp

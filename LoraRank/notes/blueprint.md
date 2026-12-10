@@ -49,9 +49,14 @@ T(r) = ∑_{i>r} σᵢ² is `tailSq T r` / `mtailSq A r` (see discrepancies C3).
 | Theorem A(i), any estimation constant c (gives 12/(2α−1) + 2c) | `theoremA_i_gen` (`theoremA_i` is its c = 72 case) | 2 | proved (`PartA/TheoremAi.lean`) |
 | Theorem A(i) end-to-end, conditional on ℰ₀: w.p. ≥ 1−δ over the noise, every rank-r̄ minimizer obeys the rate | `theoremA_i_cond`, `theoremA_i_cond_sqrt` (constant 12/(2α−1) + 144); `theoremA_i_uncond`, `theoremA_i_uncond_sqrt` (constant 12/(2α−1) + 6144) | 3 | `_cond`: proved from `GaussianOpNormBound`; `_uncond`: proved (`Prob/TheoremAiProb.lean`) |
 | Theorem A(i), boundary cases ρ < 1, ρ > min(d₁,d₂) − 1 | — | — | out of scope (not requested) |
-| Lemma 3 (Grassmannian packing) | `Hyp.GrassmannPacking` | 4 | open |
-| Theorem A(ii), Steps 1–6 | (planned) `theoremA_lower` | 4 | open |
-| Fano's inequality | `Hyp.FanoInequality` | 4 | open |
+| Lemma 3 (Grassmannian packing; WLOG c₁ ≤ 8, D4) | `Hyp.GrassmannianPacking` | 4 | hypothesis (H5) |
+| Fano's inequality, standard testing form (D3) | `Hyp.Fano` | 4 | hypothesis (H6); discharge not attempted past the assessment (H6) |
+| Theorem A(ii), Step 1 (whitening: R(Δ̂) = ‖M̂ − M\*‖_F² with M̂ = Δ̂R, M\* = Δ\*R) | `designLaw`, `designLaw_eq`, `risk_eq_whitened` | 4 | proved (`Lower/TheoremAii.lean`) |
+| Theorem A(ii), Steps 2–3 (M_j = εU_jVᵀ or its transpose; σᵢ ≤ ε, rank ≤ r; ½c₀ε√r ≤ ‖M_j − M_k‖_F ≤ 2ε√r) | `exists_packing_family`, `firstCols_orthonormal`, `msv_smul_mul_transpose_le` | 4 | proved from `GrassmannianPacking` (`Lower/PackingFamily.lean`) |
+| Theorem A(ii), Step 4 (KL = n‖M_j − M_k‖_F²/(2σ²)) | `stdGaussMatrix_map_add` (Cameron–Martin), `klDiv_shiftLaw` (equality), `klDiv_dataLaw_le` (data processing) | 4 | proved, no hypotheses (`Lower/GaussianShift.lean`, `Lower/GaussianKL.lean`) |
+| Theorem A(ii), Step 5 (Fano ⇒ some j has E_j‖M̂ − M_j‖_F² ≥ s²/2) | `fano_estimation` (nearest-point test + Markov), `exists_le_of_avg_le` | 4 | proved from `Fano` (`Lower/FanoEstimation.lean`) |
+| Theorem A(ii), Steps 2–6 packaged (family, KL bound, ratio ≤ ½, rate) | `aii_family`; arithmetic `aii_membership`, `aii_rate`; reindexing `msv_reindex`, `frob_reindex_sub` | 4 | proved from `GrassmannianPacking` (`Lower/AiiFamily.lean`) |
+| **Theorem A(ii)** (c = c₀²c₁/512, c′ = 8/c₁, d₀ = 8 log 2/c₁) | `theoremA_ii` (any invertible R), `theoremA_ii_sqrt` (R = Σ^{1/2}) | 4 | proved from `GrassmannianPacking` + `Fano` |
 | Remarks: sub-Gaussian noise, RSC regime n ≪ d₁ | — | — | out of scope |
 
 ## Part B
@@ -86,7 +91,9 @@ T(r) = ∑_{i>r} σᵢ² is `tailSq T r` / `mtailSq A r` (see discrepancies C3).
 | B1(ii) common-α closed form of the continuous solution | `B1ii_commonAlpha` | 2 | proved |
 | Theorem B1(iii), upper bound, deterministic part: Step 1 F̄(r⁰) ≤ K_αU₀; Step 2 min(r^P, r⁰) trick; F̄(r^E) ≤ A_P + K_αU₀ + v̄_rej | `Envelope.layer_r0_le`, `Envelope.F_r0_le`, `AllocProblem.F_min_le`, `Envelope.B1iii_upper`, `B1iii_upper_max` (K_α with the max) | 2 | proved (`Alloc/TheoremB1iiiUpper.lean`) |
 | Theorem B1(iii), upper bound, risk form (with Lemma B.2, F ≤ F̄) | `B1iii_upper_risk` (on ℰ₀, 1 − δ), `B1iii_upper_risk_joint` (1 − 2δ); `F_le_of_energy_le` | 3 | proved pointwise in Δ\* (`Prob/B1Risk.lean`, `Prob/EndToEnd.lean`); sup over 𝒜 inside the probability open (C6) |
-| Theorem B1(iii), lower bound (product prior + Fano) | (planned) | 4 | open |
+| Theorem B1(iii), approximation floor (envelope target Δ̄\* ∈ 𝒜; R(Δ̂) ≥ A_P surely, Lemma B.1) | `B1iii_approx_floor`; envelope block `envBlock`, `diagMat`, `msv_diagMat_le`, `le_msv_diagMat`, `tail_le_mtailSq_envBlock` | 4 | proved, no hypotheses (`Lower/DiagSV.lean`, `Lower/B1iiiLower.lean`) |
+| Theorem B1(iii), estimation floor (product prior; Fano per layer on the layer's slice; average over the other indices; d′_ℓ ≥ w_ℓ/2, (½)^{1−γ} ≥ ½) | `B1iii_est_floor`; `splitIdx`, `sum_splitIdx` | 4 | proved from `GrassmannianPacking` + `Fano` |
+| **Theorem B1(iii), lower bound** (≥ max(A_P, (c/2)U₀) for estimators in 𝔈_P) | `B1iii_lower`, `B1iii_lower_sqrt` | 4 | proved from `GrassmannianPacking` + `Fano` |
 | Theorem B2 Hölder steps with equality: two-point weighted AM-GM; tangent bound for t^{−p} | `amgm2_le`, `amgm2_eq_iff`, `tangent_le`, `tangent_eq_iff` | 2 | proved (`Alloc/WeightedAMGM.lean`) |
 | Theorem B2, item 1 (Φ_opt, attained exactly at r ∝ (a/w)^γ); link to B1(ii) | `PowerAlloc.B2_item1`, `B2_item1_prop`, `rOpt_eq_B1ii` | 2 | proved (`Alloc/TheoremB2.lean`) |
 | Theorem B2, item 2 (uniform split) | `B2_item2` | 2 | proved |
@@ -108,6 +115,8 @@ T(r) = ∑_{i>r} σᵢ² is `tailSq T r` / `mtailSq A r` (see discrepancies C3).
 | `Hyp.GaussianOpNormBound` | Vershynin 2010, Thm 5.32 + Prop 5.34 (proof of Cor 5.35), one-sided | `lemma2`, `lemma2_sqrt`, `theoremA_i_cond`, `theoremA_i_cond_sqrt` | hypothesis (H2); bypassed (with 3072 for 72) by `lemma2_viaB2` |
 | `Hyp.LowRankNet` | Candès–Plan 2011, Lemma 3.1, net inside S_r, ε ∈ (0,1] | `lemmaBN_card`, `lemmaBN`, `lemmaB2*`, `B4_step4*` | **discharged** (`lowRankNet_holds`, H3) |
 | `Hyp.GaussianMaxBound` | union bound + Gaussian Chernoff | — | **discharged** (`gaussianMaxBound_holds`, H4) |
+| `Hyp.GrassmannianPacking` | Pajor 1998, Prop. 8 (Szarek 1982), lower bound at q = 2 read through a maximal separated set; WLOG c₁ ≤ 8 | `exists_packing_family`, `aii_family`, `theoremA_ii*`, `B1iii_est_floor`, `B1iii_lower*` | hypothesis (H5) |
+| `Hyp.Fano` | Wainwright 2019, Prop. 15.12 + (15.34); Yu 1997, Lemma 3 | `fano_estimation`, `theoremA_ii*`, `B1iii_est_floor`, `B1iii_lower*` | hypothesis (H6) |
 
 The per-theorem list is generated by `scripts/check_axioms.py` into `scripts/hypothesis_report.txt`.
 

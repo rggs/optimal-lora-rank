@@ -175,6 +175,35 @@ with its operator norm.
 the Gaussian Chernoff bound. It is **discharged** (`gaussianMaxBound_holds`, from Mathlib's
 `mgf_gaussianReal` and `HasSubgaussianMGF.measure_ge_le`), so no theorem depends on it.
 
+## H5–H6. Phase 4 hypotheses *(recorded as requested)*
+
+**H5 `GrassmannianPacking` (paper's Lemma 3; Pajor 1998, Prop. 8, quoted verbatim in the
+docstring).** The source is a covering-number bound for the Grassmannian `G_{n,k}` in the
+Schatten-`q` distance between projections. Lemma 3 is its `q = 2` lower bound read through a
+maximal separated set, with `d = r(m − r) ≥ rm/2`; the paper states this derivation and cites
+it. Deviations, all agreed: subspaces are represented by orthonormal bases `U_j` (so
+`P_j = U_jU_jᵀ`); `log N ≥ c₁rm` replaces `N ≥ exp(c₁rm)` (equivalent); `c₁ ≤ 8` is included
+without loss of generality (D4). The `0 < c₀` and `0 < c₁` conjuncts are part of the hypothesis.
+
+**H6 `Fano` (standard testing form; Wainwright 2019, Prop. 15.12 with (15.34); Yu 1997,
+Lemma 3).** Stated for probability measures `P₁, …, P_N`, `N ≥ 2`, with pairwise
+`KL(P_j‖P_k) ≤ b`: every measurable test has average error `≥ 1 − (b + log 2)/log N`. Deviations:
+(i) the source is phrased with mutual information `I(Z; J)`; here `I` is replaced by its standard
+upper bound, the average pairwise KL, and that by any upper bound `b`, which is what the paper
+uses; (ii) the guard `0 ≤ b` is needed for soundness (with `b < 0` and equal `P_j`, the right side
+would exceed the true error `1 − 1/N`); (iii) the Wainwright text was read through lecture notes
+citing it, not the book itself; Yu's Lemma 3 has the same content. The paper's Step 5 uses the
+*maximum* error; the average-error form here is stronger and implies it.
+
+*Discharge assessment (not attempted past it).* Mathlib (v4.36.0) has `klDiv`, data processing
+(`klDiv_map_le`, `klDiv_comp_right_le`) and the chain rule in compProd form
+(`klDiv_compProd_eq_add`). A proof with `J` uniform and the reference `P₁` (which avoids convexity
+of KL) needs three missing pieces: (a) the conditional form
+`KL(μ ⊗ₘ κ ‖ μ ⊗ₘ η) = ∑_j μ{j} KL(κ_j ‖ η_j)` for finite `μ`; (b) the closed form of KL between
+two Bernoulli laws on `Bool`, after pushing forward by `(J, X) ↦ [ψ(X) = J]`; (c)
+`kl(p ‖ 1/N) ≥ p log N − log 2` (from `Real.binEntropy_le_log_two`). Estimated 2–4 days, above the
+one-day budget, so `Fano` stays a hypothesis.
+
 ## Clarifications (not errors; they affect how statements are written in Lean)
 
 - **C6. End-to-end statements (step 2 of the post-Phase-3 plan).**
@@ -231,3 +260,29 @@ the Gaussian Chernoff bound. It is **discharged** (`gaussianMaxBound_holds`, fro
   `∏ 1/(1 − e^{−w_ℓ})` either way. Its restatement as `24F(r) + c₂σ²log(1/δ)/n` is arithmetic
   (`2c₂σ²/n = 24β`) and is left to item 2, which is out of the Phase 3 scope.
 - **C2 corollaries**: `lemma2_sqrt`, `lemmaB2_sqrt`, `B4_step4_sqrt` specialize `R` to `Σ^{1/2}`.
+
+### C7. Phase 4 statement forms
+
+- **Estimators.** "inf over Δ̂" is "for every measurable `f : (X, Z) ↦ Δ̂`". The estimator may
+  depend on `Σ`, `σ` and the class, so knowing them only strengthens the bound (A(ii), Step 1).
+  "sup over 𝒜 ≥ ·" is "some `Δ*` in the class has risk ≥ ·". Risk is `∫⁻ ofReal(‖f(X,Z) − Δ*‖_Σ²)`
+  under the data law.
+- **Data law.** `designLaw s R σ Δ` is the law of `(X, Z) = (WRᵀ, WRᵀΔᵀ + σE)`, `W, E` independent with
+  iid `N(0,1)` entries, so `x = Rw ∼ N(0, RRᵀ)`. For Part B, `R = diag(R_ℓ)` on the stacked
+  design. Step 1 (whitening) is the identity `risk_eq_whitened`, exact for invertible `R`.
+- **Class.** `σᵢ(Δ*R) ≤ C(i+1)^{−α}` for `i ≥ 0` (the paper's 1-based `Ci^{−α}`).
+- **Theorem A(ii) conditions** are the paper's: `d ≥ d₀ = 8 log 2/c₁` and
+  `2 ≤ ρ′ ≤ min(d₁, d₂)/2` with `c′ = 8/c₁`. The sample count `n` is `|s|`; `n > 0` follows from
+  `ρ′ ≥ 2`.
+- **B1(iii) estimation floor.** The paper gives the estimator the other blocks' targets for free.
+  The Lean proof instead applies Fano directly to the layer-`ℓ` block of the whitened estimate,
+  over the family that varies only index `j_ℓ`. The other indices stay fixed, so the data laws differ
+  only in block `ℓ` and the KL bound is the layer's own. It then averages over the other indices
+  (`sum_splitIdx`). This is the same argument without the conditioning step. The per-layer
+  conditions are A(ii)'s, for `(d₁, d₂) = (d_ℓ, k)`, as the paper says.
+- **`A_P`** enters as any `A` with `A ≤ ∑_ℓ T̄_ℓ(r_ℓ)` for all `r ∈ ℛ_P`, so `A = A_P` (the minimum)
+  is allowed. Estimators in `𝔈_P` are those whose output lies, for every data value, in some
+  `𝓜(r)` with `r ∈ ℛ_P`. The envelope target needs `E.m_ℓ = min(d_ℓ, k)`.
+- **Constants.** `theoremA_ii` and `B1iii_*` each assert `∃ c, c′, d₀`. Both come from
+  `aii_family`, with `c = c₀²c₁/512`, `c′ = 8/c₁` and `d₀ = 8 log 2/c₁` for the packing constants
+  `c₀, c₁`, so the `c` in B1(iii) is Theorem A(ii)'s.
