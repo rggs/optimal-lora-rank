@@ -111,11 +111,9 @@ variable {κ : Type} [Fintype κ] [DecidableEq κ]
   {d : ι → Type} [∀ ℓ, Fintype (d ℓ)] [∀ ℓ, DecidableEq (d ℓ)]
   {s : Type} [Fintype s] [DecidableEq s]
 
-/-- **Proposition B4, Step 4 (uniform oracle inequality).** Assume `δ ≤ 1/e` and
-`log(L/δ) ≤ w_ℓ` for every `ℓ`. On `ℰ₀`, with probability at least `1 − 2.1δ` over the noise,
-simultaneously for every `r` with `r_ℓ ≤ m_ℓ`, every block-rank-`r` empirical risk minimizer
-satisfies `R(Δ̂_r) ≤ 12 ∑_ℓ T_ℓ(r_ℓ) + 3072 σ² (2|r|_w + log(1/δ))/n`. -/
-theorem B4_step4 (hNet : Hyp.LowRankNet)
+/-- **Proposition B4, Step 4, bad-set form**: a failure set of measure at most `2.1δ` off which
+the uniform oracle inequality holds. -/
+theorem B4_step4_bad (hNet : Hyp.LowRankNet)
     {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
     (X : Matrix s (Σ ℓ, d ℓ) ℝ) {S R : ∀ ℓ, Matrix (d ℓ) (d ℓ) ℝ}
     (hR : ∀ ℓ, R ℓ * (R ℓ)ᵀ = S ℓ) (hdet : ∀ ℓ, IsUnit (R ℓ).det) (hn : 0 < Fintype.card s)
@@ -126,12 +124,12 @@ theorem B4_step4 (hNet : Hyp.LowRankNet)
     (hδe : δ ≤ Real.exp (-1))
     (hw : ∀ ℓ, Real.log (Fintype.card ι / δ) ≤ Fintype.card (d ℓ) + Fintype.card κ)
     (m : ι → ℕ) :
-    1 - ENNReal.ofReal (2.1 * δ) ≤ μ {ω | ∀ r : ι → ℕ, (∀ ℓ, r ℓ ≤ m ℓ) →
+    ∃ bad : Set Ω, μ bad ≤ ENNReal.ofReal (2.1 * δ) ∧ ∀ ω ∉ bad, ∀ r : ι → ℕ, (∀ ℓ, r ℓ ≤ m ℓ) →
       ∀ Δh : Matrix κ (Σ ℓ, d ℓ) ℝ, (∀ ℓ, (blk Δh ℓ).rank ≤ r ℓ) →
       (∀ Δ : Matrix κ (Σ ℓ, d ℓ) ℝ, (∀ ℓ, (blk Δ ℓ).rank ≤ r ℓ) →
         empLoss X Δs (σ • E₀ ω) Δh ≤ empLoss X Δs (σ • E₀ ω) Δ) →
       wSq (Δh - Δs) (blockDiagonal' S) ≤ 12 * ∑ ℓ, mtailSq (blk Δs ℓ * R ℓ) (r ℓ) +
-        3072 * σ ^ 2 * (2 * wcount κ d r + Real.log (1 / δ)) / Fintype.card s} := by
+        3072 * σ ^ 2 * (2 * wcount κ d r + Real.log (1 / δ)) / Fintype.card s := by
   classical
   set w : ι → ℝ := fun ℓ => Fintype.card (d ℓ) + Fintype.card κ
   have hδ1 : δ ≤ 1 := hδe.trans (by
@@ -182,12 +180,36 @@ theorem B4_step4 (hNet : Hyp.LowRankNet)
           apply ENNReal.ofReal_le_ofReal
           rw [← Finset.mul_sum, mul_comm]
           exact mul_le_mul_of_nonneg_right hsum.le hδ.le
-  refine one_sub_le_of_compl μ (fun ω hω => ?_) hμ
+  refine ⟨⋃ r ∈ Rset, bad r, hμ, fun ω hω => ?_⟩
   intro r hr
   have hmem : r ∈ Rset := Fintype.mem_piFinset.2 fun ℓ => Finset.mem_range.2 (by
     have := hr ℓ; omega)
   have hω' : ω ∉ bad r := fun h => hω (Set.mem_biUnion hmem h)
   exact hbadgood r ω hω'
+
+/-- **Proposition B4, Step 4 (uniform oracle inequality).** Assume `δ ≤ 1/e` and
+`log(L/δ) ≤ w_ℓ` for every `ℓ`. On `ℰ₀`, with probability at least `1 − 2.1δ` over the noise,
+simultaneously for every `r` with `r_ℓ ≤ m_ℓ`, every block-rank-`r` empirical risk minimizer
+satisfies `R(Δ̂_r) ≤ 12 ∑_ℓ T_ℓ(r_ℓ) + 3072 σ² (2|r|_w + log(1/δ))/n`. -/
+theorem B4_step4 (hNet : Hyp.LowRankNet)
+    {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (X : Matrix s (Σ ℓ, d ℓ) ℝ) {S R : ∀ ℓ, Matrix (d ℓ) (d ℓ) ℝ}
+    (hR : ∀ ℓ, R ℓ * (R ℓ)ᵀ = S ℓ) (hdet : ∀ ℓ, IsUnit (R ℓ).det) (hn : 0 < Fintype.card s)
+    (hS₁ : (empCov X - (1 / 2 : ℝ) • blockDiagonal' S).PosSemidef)
+    (hS₂ : ((3 / 2 : ℝ) • blockDiagonal' S - empCov X).PosSemidef)
+    (Δs : Matrix κ (Σ ℓ, d ℓ) ℝ) {σ : ℝ} (hσ : 0 < σ) (E₀ : Ω → Matrix s κ ℝ)
+    (hE₀ : HasLaw E₀ (Hyp.stdGaussMatrix s κ) μ) {δ : ℝ} (hδ : 0 < δ)
+    (hδe : δ ≤ Real.exp (-1))
+    (hw : ∀ ℓ, Real.log (Fintype.card ι / δ) ≤ Fintype.card (d ℓ) + Fintype.card κ)
+    (m : ι → ℕ) :
+    1 - ENNReal.ofReal (2.1 * δ) ≤ μ {ω | ∀ r : ι → ℕ, (∀ ℓ, r ℓ ≤ m ℓ) →
+      ∀ Δh : Matrix κ (Σ ℓ, d ℓ) ℝ, (∀ ℓ, (blk Δh ℓ).rank ≤ r ℓ) →
+      (∀ Δ : Matrix κ (Σ ℓ, d ℓ) ℝ, (∀ ℓ, (blk Δ ℓ).rank ≤ r ℓ) →
+        empLoss X Δs (σ • E₀ ω) Δh ≤ empLoss X Δs (σ • E₀ ω) Δ) →
+      wSq (Δh - Δs) (blockDiagonal' S) ≤ 12 * ∑ ℓ, mtailSq (blk Δs ℓ * R ℓ) (r ℓ) +
+        3072 * σ ^ 2 * (2 * wcount κ d r + Real.log (1 / δ)) / Fintype.card s} := by
+  obtain ⟨bad, hbad, hgood⟩ := B4_step4_bad hNet μ X hR hdet hn hS₁ hS₂ Δs hσ E₀ hE₀ hδ hδe hw m
+  exact one_sub_le_of_compl μ hgood hbad
 
 /-- **Proposition B4, Step 4 with `R_ℓ = Σ_ℓ^{1/2}`** (the paper's form). -/
 theorem B4_step4_sqrt (hNet : Hyp.LowRankNet)

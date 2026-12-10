@@ -32,7 +32,7 @@ T(r) = ∑_{i>r} σᵢ² is `tailSq T r` / `mtailSq A r` (see discrepancies C3).
 
 | Paper item | Lean declaration(s) | Phase | Status |
 |---|---|---|---|
-| Lemma 0 (covariance concentration), probabilistic part | `Hyp.SampleCovBound` stated (HDP Thm 4.6.1, H1); derivation of Lemma 0 from it not started | 3 | open (hypothesis stated) |
+| Lemma 0 (covariance concentration), probabilistic part | `lemma0` (c_K = `lemma0Const`·K⁴), deterministic core `lemma0_det` | 3 | proved from `SampleCovBound` (`Prob/Lemma0.lean`) |
 | Lemma 0, deterministic consequence (½‖A‖_Σ² ≤ ‖A‖_Σ̂² ≤ 3/2‖A‖_Σ²) | `wSq_sandwich` | 1 | proved |
 | Lemma 1: min over rank ≤ r of R(Δ) = T(r), attained at [M\*]_r Σ^{-1/2} | `lemma1`, `lemma1_attained` (any R with RRᵀ = Σ); `lemma1_sqrt` (R = Σ^{1/2}) | 2 | proved (`PartA/Lemma1.lean`, `PartB/SqrtCorollaries.lean`) |
 | Lemma 1: tail bound T(r) ≤ C²r^{1−2α}/(2α−1), via ∑_{i>r} i^{−2α} ≤ r^{1−2α}/(2α−1) | `sum_rpow_tail_le` (`PartA/PowerTail.lean`), `tailSq_le_of_powerLaw`, `lemma1_tail` | 2 | proved |
@@ -43,8 +43,11 @@ T(r) = ∑_{i>r} σᵢ² is `tailSq T r` / `mtailSq A r` (see discrepancies C3).
 | Lemma 2, Step 2: ‖G‖_op ≤ σ(√d₁+√d₂+√(2log(1/δ))) w.p. 1−δ | `Hyp.GaussianOpNormBound` (one-sided; H2) | 3 | hypothesis |
 | Lemma 2, Step 3 (a² ≤ b² + 2λ(a+b) ⇒ a² ≤ 4b² + 6λ²) | `quadratic_step` (no sign conditions needed) | 2 | proved (`PartA/QuadraticStep.lean`) |
 | Lemma 2 (statement: on ℰ₀, w.p. ≥ 1−δ over the noise, every minimizer obeys R ≤ 12T(r) + 72σ²rD_δ/n) | `lemma2` (any R with RRᵀ = Σ), `lemma2_sqrt` (R = Σ^{1/2}) | 3 | proved from `GaussianOpNormBound` (`Prob/Lemma2.lean`) |
-| Lemma 2 combined with Lemma 0 (1 − 2δ overall) | — | 3 | open (needs Lemma 0 from `SampleCovBound`; not in Phase 3 scope) |
+| Lemma 2 with c = 3072 in place of 72, as the L = 1 case of Lemma B.2 (no hypotheses) | `lemma2_viaB2` (form 12T(r) + 3072σ²(r(d₁+d₂) + log(1/δ))/n), `lemma2_viaB2_Ddelta` (form 12T(r) + 3072σ²rD_δ/n, r ≥ 1) | 3 | proved (`Prob/Lemma2ViaB2.lean`) |
+| Lemma 2 / Theorem A(i) combined with Lemma 0 (1 − 2δ overall, design and noise jointly) | `theoremA_i_joint` (constant 144; + `GaussianOpNormBound`), `theoremA_i_joint_uncond` (constant 6144); `joint_of_cond`, `model_joint`, `DesignModel` | 3 | proved from `SampleCovBound` (`Prob/Joint.lean`, `Prob/EndToEnd.lean`) |
 | Theorem A(i), as an implication from Lemma 2's bound (constant 12/(2α−1) + 144) | `theoremA_i`; shared rank-choice calculation `RankChoice.tail_at_ceil_le`, `ceil_le_two_mul`, `floor_mul_rho` | 2 | proved (`PartA/TheoremAi.lean`, `PartA/RankChoice.lean`) |
+| Theorem A(i), any estimation constant c (gives 12/(2α−1) + 2c) | `theoremA_i_gen` (`theoremA_i` is its c = 72 case) | 2 | proved (`PartA/TheoremAi.lean`) |
+| Theorem A(i) end-to-end, conditional on ℰ₀: w.p. ≥ 1−δ over the noise, every rank-r̄ minimizer obeys the rate | `theoremA_i_cond`, `theoremA_i_cond_sqrt` (constant 12/(2α−1) + 144); `theoremA_i_uncond`, `theoremA_i_uncond_sqrt` (constant 12/(2α−1) + 6144) | 3 | `_cond`: proved from `GaussianOpNormBound`; `_uncond`: proved (`Prob/TheoremAiProb.lean`) |
 | Theorem A(i), boundary cases ρ < 1, ρ > min(d₁,d₂) − 1 | — | — | out of scope (not requested) |
 | Lemma 3 (Grassmannian packing) | `Hyp.GrassmannPacking` | 4 | open |
 | Theorem A(ii), Steps 1–6 | (planned) `theoremA_lower` | 4 | open |
@@ -72,7 +75,7 @@ T(r) = ∑_{i>r} σᵢ² is `tailSq T r` / `mtailSq A r` (see discrepancies C3).
 | B1(i).2 exact at the budget it uses | `B1i_exact` | 2 | proved |
 | B1(i).3 within v_rej at P; v_rej ≤ s² of one direction | `B1i_near`, `vRej_le` | 2 | proved |
 | B1(i).4 non-binding budget | `B1i_nonbinding` | 2 | proved |
-| Theorem B1(i), final risk display | (planned) | 3 | open |
+| Theorem B1(i), final risk display (R(Δ̂_{r^G}) ≤ 12(F(r) + v_rej) + c₂σ²log(1/δ)/n for every r ∈ ℛ_P) | `B1i_risk` (on ℰ₀, 1 − δ), `B1i_risk_joint` (1 − 2δ); `matProblem`, `lemmaB2_F` | 3 | proved (`Prob/B1Risk.lean`; joint from `SampleCovBound`, `Prob/EndToEnd.lean`) |
 | B1(ii) envelope setup; exact counts ρ_ℓ(τ) = min(m,⌊x⌋), ρ⁺_ℓ(τ) = min(m,⌈x⌉−1) (D1 ii-a) | `Envelope`, `Envelope.toProblem`, `card_le_energy`, `card_lt_energy` | 2 | proved (`Alloc/Envelope.lean`) |
 | B1(ii) budget root: g non-increasing and continuous, g(τ̄) ≤ P, g(τ_P) = P if τ_P > 0 | `g_anti`, `g_continuousAt`, `tendsto_g`, `g_le_of_τP_le`, `g_τP_eq` | 2 | proved (`Alloc/BudgetRoot.lean`) |
 | B1(ii) proof of items 2–3: items at density ≥ τ̄ come first and all fit | `mem_greedy_of_ge` | 2 | proved (`Alloc/TheoremB1ii.lean`) |
@@ -82,26 +85,27 @@ T(r) = ∑_{i>r} σᵢ² is `tailSq T r` / `mtailSq A r` (see discrepancies C3).
 | B1(ii) item 4 (∑ w(r^E − ρ̃) < ∑ w; r^E = ρ̃ if τ_P ≤ β) | `B1ii_item4` (helpers `B1ii_item4_rhoPlus`, `B1ii_item4_floor`) | 2 | proved (D6, D7) |
 | B1(ii) common-α closed form of the continuous solution | `B1ii_commonAlpha` | 2 | proved |
 | Theorem B1(iii), upper bound, deterministic part: Step 1 F̄(r⁰) ≤ K_αU₀; Step 2 min(r^P, r⁰) trick; F̄(r^E) ≤ A_P + K_αU₀ + v̄_rej | `Envelope.layer_r0_le`, `Envelope.F_r0_le`, `AllocProblem.F_min_le`, `Envelope.B1iii_upper`, `B1iii_upper_max` (K_α with the max) | 2 | proved (`Alloc/TheoremB1iiiUpper.lean`) |
-| Theorem B1(iii), upper bound, risk form (with Lemma B.2, F ≤ F̄) | (planned) | 3 | open |
+| Theorem B1(iii), upper bound, risk form (with Lemma B.2, F ≤ F̄) | `B1iii_upper_risk` (on ℰ₀, 1 − δ), `B1iii_upper_risk_joint` (1 − 2δ); `F_le_of_energy_le` | 3 | proved pointwise in Δ\* (`Prob/B1Risk.lean`, `Prob/EndToEnd.lean`); sup over 𝒜 inside the probability open (C6) |
 | Theorem B1(iii), lower bound (product prior + Fano) | (planned) | 4 | open |
 | Theorem B2 Hölder steps with equality: two-point weighted AM-GM; tangent bound for t^{−p} | `amgm2_le`, `amgm2_eq_iff`, `tangent_le`, `tangent_eq_iff` | 2 | proved (`Alloc/WeightedAMGM.lean`) |
 | Theorem B2, item 1 (Φ_opt, attained exactly at r ∝ (a/w)^γ); link to B1(ii) | `PowerAlloc.B2_item1`, `B2_item1_prop`, `rOpt_eq_B1ii` | 2 | proved (`Alloc/TheoremB2.lean`) |
 | Theorem B2, item 2 (uniform split) | `B2_item2` | 2 | proved |
 | Theorem B2, item 3 (ratio ≥ 1, equality iff a ∝ w) | `S_le`, `B2_item3`, `B2_item3_ratio` | 2 | proved |
 | Theorem B2, item 4 (gap in the total bound) | `B2_item4` | 2 | proved |
-| Proposition B4, Step 1 (pilot error) | uses `submatrix_eigenvalues_mem` (proved) + `Hyp.GaussianOpNormBound` | 3 | open |
+| Proposition B4, Step 1 (pilot error, η_ℓ² ≤ 27σ²w_ℓ/n = (27/256)βw_ℓ w.p. ≥ 1 − δ on ℰ₀) | `B4_step1`, `B4_step1_bad`; algebra `pilotN_eq`, `pilotY_quad_le`, `msv_pilotY_le`, `pilotY_posDef`, `msv_noise_le` | 3 | proved from `GaussianOpNormBound` (`PartB/PilotAlgebra.lean`, `Prob/B4Pilot.lean`) |
 | Proposition B4, Step 2 (spectrum sandwich) | `pilot_spectrum_sandwich`; `pilot_spectrum_sandwich_sqrt` (paper's G = Σ^{-1/2}Σ̂^{1/2}) | 2 | proved (`PartB/PilotSpectrum.lean`) |
 | Proposition B4, Step 3 → item 1: F(r̂) ≤ 4·min F, min F = ∑∑ min(s², βw) (given η_ℓ² ≤ (27/256)βw_ℓ) | `pilot_term_le`, `AllocProblem.F_isLeast`, `B4_item1`; with Step 2 discharged: `B4_item1_matrix`, `B4_item1_sqrt` | 2 | proved (`PartB/PilotRule.lean`) |
 | Proposition B4, Step 4 (weighted union bound, 2.1δ; 1/(1−x) ≤ e^{2x}; e^{2/e} < 2.1) | `B4_step4`, `B4_step4_sqrt`, unconditional `B4_step4_uncond`, `B4_step4_sqrt_uncond`, `sum_exp_neg_wcount_le`, `inv_one_sub_le_exp_two_mul`, `exp_two_div_e_lt` | 3 | proved (`LowRankNet` discharged) (`Prob/B4Step4.lean`) |
-| Proposition B4, item 2 (R(Δ̂_r̂) ≤ 96 min F + c₂σ²log(1/δ)/n; 1 − 5δ) | — | 3 | open (needs Step 1 and Lemma 0; not in Phase 3 scope) |
+| Proposition B4, items 1–2 on ℰ₀ (w.p. ≥ 1 − 3.1δ over the noise) | `B4_cond`, `B4_cond_bad`, `pilotRank`, `pilotM_eq`, `pilotG_quad`, `B4_step4_bad` | 3 | proved from `GaussianOpNormBound` (`Prob/B4Pilot.lean`) |
+| Proposition B4, items 1–2 end to end (1 − 4.1δ ≤ 1 − 5δ) | `B4_joint`, `B4_joint_5δ`; measurability `msv_eq_of_transpose_mul_eq`, `msv_pilotM`, `measurable_pilotRank`, `measurableSet_B4_event` | 3 | proved from `SampleCovBound` + `GaussianOpNormBound` (`Prob/B4Joint.lean`) |
 | `LowRankNet` discharge: subset-of-ball nets (any norm), isometry and operator-norm bounds, Stiefel factor `X = XVVᵀ` | `exists_net_of_subset_ball`, `norm_toEuclideanLin_of_orthonormal`, `frobSq_mul_transpose_le_opNorm`, `exists_stiefel_factor`, `lowRankNet_holds` | 3 | proved (`Prob/LowRankNet.lean`) |
 
 ## Hypotheses (`LoraRank/Hypotheses.lean`)
 
 | Hypothesis | Source | Used by | Status |
 |---|---|---|---|
-| `Hyp.SampleCovBound` | Vershynin, *HDP*, Thm 4.6.1 (∃ absolute C) | (Lemma 0, not yet derived) | hypothesis (H1) |
-| `Hyp.GaussianOpNormBound` | Vershynin 2010, Thm 5.32 + Prop 5.34 (proof of Cor 5.35), one-sided | `lemma2`, `lemma2_sqrt` | hypothesis (H2) |
+| `Hyp.SampleCovBound` | Vershynin, *HDP*, Thm 4.6.1 (∃ absolute C) | `lemma0`, `model_joint`, all `_joint` theorems | hypothesis (H1); not to be discharged (user decision) |
+| `Hyp.GaussianOpNormBound` | Vershynin 2010, Thm 5.32 + Prop 5.34 (proof of Cor 5.35), one-sided | `lemma2`, `lemma2_sqrt`, `theoremA_i_cond`, `theoremA_i_cond_sqrt` | hypothesis (H2); bypassed (with 3072 for 72) by `lemma2_viaB2` |
 | `Hyp.LowRankNet` | Candès–Plan 2011, Lemma 3.1, net inside S_r, ε ∈ (0,1] | `lemmaBN_card`, `lemmaBN`, `lemmaB2*`, `B4_step4*` | **discharged** (`lowRankNet_holds`, H3) |
 | `Hyp.GaussianMaxBound` | union bound + Gaussian Chernoff | — | **discharged** (`gaussianMaxBound_holds`, H4) |
 

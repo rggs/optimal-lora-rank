@@ -22,15 +22,16 @@ variable {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
 
 open RankChoice
 
-/-- **Theorem A(i)** (deterministic part). From Lemma 2's bound at `r̄ = ⌈ρ⌉` and (A3), with
-`ν = σ² D_δ / n`: `R(Δ̂_{r̄}) ≤ (12/(2α − 1) + 144) C^{1/α} ν^{1 − 1/(2α)}`. -/
-theorem theoremA_i (M : Matrix m n ℝ) {α C σ Dδ nS Rhat : ℝ} (hα : 1 / 2 < α) (hC : 0 < C)
-    (hσ : 0 < σ) (hD : 0 < Dδ) (hn : 0 < nS)
+/-- **Theorem A(i), any estimation constant** (deterministic part). If
+`R(Δ̂_{r̄}) ≤ 12 T(r̄) + c σ² r̄ D_δ / n` at `r̄ = ⌈ρ⌉` with `c ≥ 0`, then
+`R(Δ̂_{r̄}) ≤ (12/(2α − 1) + 2c) C^{1/α} ν^{1 − 1/(2α)}`, `ν = σ² D_δ / n`. -/
+theorem theoremA_i_gen (M : Matrix m n ℝ) {α C σ Dδ nS Rhat c : ℝ} (hα : 1 / 2 < α) (hC : 0 < C)
+    (hσ : 0 < σ) (hD : 0 < Dδ) (hn : 0 < nS) (hc : 0 ≤ c)
     (hA3 : ∀ i : ℕ, msv M i ≤ C * ((i : ℝ) + 1) ^ (-α))
     (hρ : 1 ≤ (C ^ 2 * nS / (σ ^ 2 * Dδ)) ^ (1 / (2 * α)))
     (hL2 : Rhat ≤ 12 * mtailSq M ⌈(C ^ 2 * nS / (σ ^ 2 * Dδ)) ^ (1 / (2 * α))⌉₊ +
-      72 * σ ^ 2 * ⌈(C ^ 2 * nS / (σ ^ 2 * Dδ)) ^ (1 / (2 * α))⌉₊ * Dδ / nS) :
-    Rhat ≤ (12 / (2 * α - 1) + 144) * C ^ (1 / α) * (σ ^ 2 * Dδ / nS) ^ (1 - 1 / (2 * α)) := by
+      c * σ ^ 2 * ⌈(C ^ 2 * nS / (σ ^ 2 * Dδ)) ^ (1 / (2 * α))⌉₊ * Dδ / nS) :
+    Rhat ≤ (12 / (2 * α - 1) + 2 * c) * C ^ (1 / α) * (σ ^ 2 * Dδ / nS) ^ (1 - 1 / (2 * α)) := by
   set ν := σ ^ 2 * Dδ / nS with hνdef
   have hν : 0 < ν := by positivity
   have hρeq : (C ^ 2 * nS / (σ ^ 2 * Dδ)) ^ (1 / (2 * α)) = rho α C ν := by
@@ -43,14 +44,28 @@ theorem theoremA_i (M : Matrix m n ℝ) {α C σ Dδ nS Rhat : ℝ} (hα : 1 / 2
   -- approximation: `T(r̄) ≤ νρ/(2α − 1)`
   have hT : mtailSq M ⌈ρ⌉₊ ≤ ν * ρ / (2 * α - 1) :=
     (lemma1_tail M hα hA3 hr1).trans (tail_at_ceil_le hα hC hν)
-  -- estimation: `72 ν r̄ ≤ 144 νρ`
-  have hE : 72 * σ ^ 2 * (⌈ρ⌉₊ : ℝ) * Dδ / nS ≤ 144 * (ν * ρ) := by
+  -- estimation: `c ν r̄ ≤ 2c νρ`
+  have hE : c * σ ^ 2 * (⌈ρ⌉₊ : ℝ) * Dδ / nS ≤ 2 * c * (ν * ρ) := by
     have h2 := ceil_le_two_mul hρ
-    have : 72 * σ ^ 2 * (⌈ρ⌉₊ : ℝ) * Dδ / nS = 72 * ν * ⌈ρ⌉₊ := by rw [hνdef]; ring
+    have : c * σ ^ 2 * (⌈ρ⌉₊ : ℝ) * Dδ / nS = c * ν * ⌈ρ⌉₊ := by rw [hνdef]; ring
     rw [this]
-    nlinarith
+    have := mul_le_mul_of_nonneg_left h2 (mul_nonneg hc hν.le)
+    linarith
   rw [mul_assoc, ← floor_mul_rho hα hC hν]
   have : 12 * (ν * ρ / (2 * α - 1)) = 12 / (2 * α - 1) * (ν * ρ) := by ring
   nlinarith
+
+/-- **Theorem A(i)** (deterministic part). From Lemma 2's bound at `r̄ = ⌈ρ⌉` and (A3), with
+`ν = σ² D_δ / n`: `R(Δ̂_{r̄}) ≤ (12/(2α − 1) + 144) C^{1/α} ν^{1 − 1/(2α)}`. -/
+theorem theoremA_i (M : Matrix m n ℝ) {α C σ Dδ nS Rhat : ℝ} (hα : 1 / 2 < α) (hC : 0 < C)
+    (hσ : 0 < σ) (hD : 0 < Dδ) (hn : 0 < nS)
+    (hA3 : ∀ i : ℕ, msv M i ≤ C * ((i : ℝ) + 1) ^ (-α))
+    (hρ : 1 ≤ (C ^ 2 * nS / (σ ^ 2 * Dδ)) ^ (1 / (2 * α)))
+    (hL2 : Rhat ≤ 12 * mtailSq M ⌈(C ^ 2 * nS / (σ ^ 2 * Dδ)) ^ (1 / (2 * α))⌉₊ +
+      72 * σ ^ 2 * ⌈(C ^ 2 * nS / (σ ^ 2 * Dδ)) ^ (1 / (2 * α))⌉₊ * Dδ / nS) :
+    Rhat ≤ (12 / (2 * α - 1) + 144) * C ^ (1 / α) * (σ ^ 2 * Dδ / nS) ^ (1 - 1 / (2 * α)) := by
+  have := theoremA_i_gen M hα hC hσ hD hn (by norm_num : (0 : ℝ) ≤ 72) hA3 hρ hL2
+  norm_num at this ⊢
+  exact this
 
 end LoraRank

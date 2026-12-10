@@ -161,3 +161,35 @@ LoraRank.lemmaB2_uncond
 LoraRank.lemmaB2_sqrt_uncond
 LoraRank.B4_step4_uncond
 LoraRank.B4_step4_sqrt_uncond
+# Part A without GaussianOpNormBound; Theorem A(i) end-to-end (conditional on the design)
+LoraRank.theoremA_i_gen
+LoraRank.lemma2_viaB2
+LoraRank.lemma2_viaB2_Ddelta
+LoraRank.theoremA_i_cond
+LoraRank.theoremA_i_cond_sqrt
+LoraRank.theoremA_i_uncond
+LoraRank.theoremA_i_uncond_sqrt
+# Step 2 — B1 risk forms (conditional on ℰ₀)
+LoraRank.B1i_risk
+LoraRank.B1iii_upper_risk
+# Step 2 — Lemma 0 and joint (design + noise) statements
+LoraRank.lemma0
+LoraRank.measurableSet_forall_min
+LoraRank.joint_of_cond
+LoraRank.model_joint
+LoraRank.theoremA_i_joint
+LoraRank.theoremA_i_joint_uncond
+LoraRank.B1i_risk_joint
+LoraRank.B1iii_upper_risk_joint
+# Step 2 — Proposition B4 (Step 1; items 1–2 conditional; joint 1 − 4.1δ ≤ 1 − 5δ)
+LoraRank.pilotY_quad_le
+LoraRank.msv_pilotY_le
+LoraRank.pilotG_quad
+LoraRank.B4_step4_bad
+LoraRank.B4_step1
+LoraRank.B4_cond
+LoraRank.msv_eq_of_transpose_mul_eq
+LoraRank.msv_pilotM
+LoraRank.measurableSet_B4_event
+LoraRank.B4_joint
+LoraRank.B4_joint_5δ

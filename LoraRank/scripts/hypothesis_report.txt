@@ -148,3 +148,31 @@ LoraRank.lemmaB2_uncond: (none)
 LoraRank.lemmaB2_sqrt_uncond: (none)
 LoraRank.B4_step4_uncond: (none)
 LoraRank.B4_step4_sqrt_uncond: (none)
+LoraRank.theoremA_i_gen: (none)
+LoraRank.lemma2_viaB2: (none)
+LoraRank.lemma2_viaB2_Ddelta: (none)
+LoraRank.theoremA_i_cond: LoraRank.Hyp.GaussianOpNormBound
+LoraRank.theoremA_i_cond_sqrt: LoraRank.Hyp.GaussianOpNormBound
+LoraRank.theoremA_i_uncond: (none)
+LoraRank.theoremA_i_uncond_sqrt: (none)
+LoraRank.B1i_risk: (none)
+LoraRank.B1iii_upper_risk: (none)
+LoraRank.lemma0: LoraRank.Hyp.SampleCovBound
+LoraRank.measurableSet_forall_min: (none)
+LoraRank.joint_of_cond: (none)
+LoraRank.model_joint: LoraRank.Hyp.SampleCovBound
+LoraRank.theoremA_i_joint: LoraRank.Hyp.SampleCovBound, LoraRank.Hyp.GaussianOpNormBound
+LoraRank.theoremA_i_joint_uncond: LoraRank.Hyp.SampleCovBound
+LoraRank.B1i_risk_joint: LoraRank.Hyp.SampleCovBound
+LoraRank.B1iii_upper_risk_joint: LoraRank.Hyp.SampleCovBound
+LoraRank.pilotY_quad_le: (none)
+LoraRank.msv_pilotY_le: (none)
+LoraRank.pilotG_quad: (none)
+LoraRank.B4_step4_bad: LoraRank.Hyp.LowRankNet
+LoraRank.B4_step1: LoraRank.Hyp.GaussianOpNormBound
+LoraRank.B4_cond: LoraRank.Hyp.GaussianOpNormBound
+LoraRank.msv_eq_of_transpose_mul_eq: (none)
+LoraRank.msv_pilotM: (none)
+LoraRank.measurableSet_B4_event: (none)
+LoraRank.B4_joint: LoraRank.Hyp.SampleCovBound, LoraRank.Hyp.GaussianOpNormBound
+LoraRank.B4_joint_5δ: LoraRank.Hyp.SampleCovBound, LoraRank.Hyp.GaussianOpNormBound

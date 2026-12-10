@@ -138,6 +138,12 @@ for every `K > 0` bounding all `‖Aᵢ‖_ψ₂` (⟺ the source's `K = maxᵢ 
 quotes the theorem in the form `‖(1/n)∑wᵢwᵢᵀ − I‖ ≤ C′K²(√((d₁+t)/n) + (d₁+t)/n)` w.p.
 `1 − 2e^{−t}`, which is (4.22) of the same theorem with `t ↦ √t` and a changed constant; that
 step will be checked when Lemma 0 is derived (not started, per the Phase 3 scope).
+*Update (Lemma 0 derived, `Prob/Lemma0.lean`).* Lemma 0 is proved from H1 in its singular-value
+form (4.22 of the source is not needed): with `t = √log(2/δ)` the source gives
+`√n − CK²(√d₁ + t) ≤ s_min(W) ≤ s_max(W) ≤ √n + CK²(√d₁ + t)` w.p. `1 − δ`, and
+`n ≥ 100C²K⁴(d₁ + log(1/δ))` makes `CK²(√d₁ + t) ≤ √n/5`, hence `s²/n ∈ [16/25, 36/25] ⊂ [1/2, 3/2]`.
+So `c_K = lemma0Const · K⁴` with the absolute `lemma0Const = 100C²`, as the paper says ("depending
+only on K"). Two trivial extra assumptions: `d₁ ≥ 1` and `δ ≤ 1`.
 
 **H2 `GaussianOpNormBound` (Gordon + Gaussian concentration).** The paper needs
 `P{‖G‖ > √d₁ + √d₂ + t} ≤ e^{−t²/2}` (Lemma 2 Step 2 with `t = √(2 log(1/δ))`). Vershynin 2010
@@ -170,6 +176,32 @@ the Gaussian Chernoff bound. It is **discharged** (`gaussianMaxBound_holds`, fro
 `mgf_gaussianReal` and `HasSubgaussianMGF.measure_ge_le`), so no theorem depends on it.
 
 ## Clarifications (not errors; they affect how statements are written in Lean)
+
+- **C6. End-to-end statements (step 2 of the post-Phase-3 plan).**
+  - *Model.* The joint theorems take `DesignModel μ W E₀ K`: the whitened design `W` has independent,
+    mean-zero, isotropic rows with `‖wᵢ‖_ψ₂ ≤ K` (MGF form), `E₀` has i.i.d. `N(0,1)` entries, and
+    `W ⊥ E₀`; the design is `X = WRᵀ` with `RRᵀ = Σ`. These are (A1)–(A2)/(S1)–(S2) as premises,
+    not hypotheses in the `Hyp` sense.
+  - *Accounting.* `joint_of_cond` is Fubini on the product law of `(W, E₀)`: if the design event
+    has probability `≥ 1 − δ₀` and, for every design in it, the noise event has probability
+    `≥ 1 − δ₁`, the joint event has probability `≥ 1 − (δ₀ + δ₁)`. This needs the joint event to
+    be measurable; the "every minimizer" events are (σ-compact projection, `measurableSet_forall_min`),
+    and so is the B4 event (`measurableSet_B4_event`, via the square-root-free formula
+    `σᵢ(M̂_ℓ) = σᵢ(n^{-1/2}X_ℓ(Δ̂^OLS_ℓ)ᵀ)`, `msv_pilotM`). Totals: A(i), B1(i), B1(iii): `1 − 2δ`;
+    B4: `1 − 4.1δ` (Lemma 0 `δ`, Step 1 `δ`, Step 4 `2.1δ`), stated also as the paper's `1 − 5δ`.
+  - *B1(i)/(iii) risk forms* fix the comparator `r` (resp. `r^P`) outside the probability, i.e.
+    "for every r ∈ ℛ_P, w.p. ≥ 1 − 2δ …"; since the bound is then minimized over a deterministic
+    set, this is the paper's statement.
+  - *Uniformity in Δ\* (follow-up to C1).* B1(iii)'s risk form is proved **for each Δ\* ∈ 𝒜** (the
+    probability statement is pointwise in Δ\*). The paper puts `sup_{Δ*∈𝒜}` inside the probability.
+    The Lean `lemmaB2_bad` produces its bad set after `Δ*` is fixed, so C1's plan (an event that
+    depends only on (X, E)) is **not yet** carried out. Fixing it means proving a variant
+    `∃ bad, ∀ Δ*, …` (the proof's bad event `{φ > …}` does not involve Δ\*); this is a new
+    statement, so it awaits your go-ahead.
+  - *B4 hypotheses.* `B4_cond`/`B4_joint` assume exactly the paper's δ ≤ 1/e and
+    log(L/δ) ≤ w_ℓ, plus `k ≥ 1`, `n ≥ 1`, `σ > 0`, `L ≥ 1`. Item 2 is stated with the pilot
+    ranks `r̂` computed from the same data as the final fit, as in the paper (no sample splitting);
+    the bound holds for every block-rank-`r̂` minimizer.
 
 - **C1. Uniformity in Δ\* (Lemma B.2, B1(iii) upper bound).** B1(iii)'s upper bound puts `sup_{Δ*∈𝒜}` *inside* the probability. This needs the good event of Lemma B.2 to depend only on (X, E), not on Δ\*. The proof does give that (the event bounds `φ = sup_{V∈𝒯(2r)} ⟨H, V⟩` and Lemma 0's event), but the paper's statement of Lemma B.2 ("with probability at least 1 − δ") doesn't say it. The Lean statement will name the event explicitly as a function of (X, E).
 - **C2. Square roots** *(accepted; each affected theorem also gets a corollary for R = Σ^{1/2}, i.e. `CFC.sqrt Σ`)*. Wherever the paper writes Σ^{1/2}, the Lean statements take any R with R Rᵀ = Σ (R invertible when needed). The singular values of Δ R don't depend on that choice, because (ΔR)(ΔR)ᵀ = ΔΣΔᵀ. The paper's Σ^{1/2} is the special case R = `CFC.sqrt Σ`.

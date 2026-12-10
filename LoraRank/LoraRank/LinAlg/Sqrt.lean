@@ -37,4 +37,10 @@ theorem isUnit_det_sqrt {S : Matrix n n ℝ} (hS : S.PosDef) : IsUnit (CFC.sqrt 
   simp only [RCLike.sqrt_of_nonneg this.le]
   exact (Real.sqrt_pos.2 this).ne'
 
+/-- `RRᵀ ≻ 0` for invertible `R`. -/
+lemma posDef_mul_transpose_self {R : Matrix n n ℝ} (hdet : IsUnit R.det) : (R * Rᵀ).PosDef := by
+  have h := Matrix.PosDef.one.mul_mul_conjTranspose_same (B := R)
+    (Matrix.vecMul_injective_iff_isUnit.2 ((Matrix.isUnit_iff_isUnit_det R).2 hdet))
+  simpa [Matrix.conjTranspose_eq_transpose_of_trivial] using h
+
 end LoraRank
