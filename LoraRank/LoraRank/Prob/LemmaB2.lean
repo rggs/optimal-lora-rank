@@ -102,22 +102,19 @@ lemma frobInner_smul_transpose_mul {p q r : Type} [Fintype p] [Fintype q] [Finty
   simp only [frobInner, Matrix.smul_apply, smul_eq_mul]
   exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
 
-/-- *Superseded by `lemmaB2_bad_uncond`, which drops `Hyp.LowRankNet`
-(discharged by `lowRankNet_holds`); kept unchanged, as the form proved from the hypothesis.*
-
-**Lemma B.2, bad-event form.** There is a set of noise outcomes of probability at most `δ`
-outside of which every block-rank-`r` empirical risk minimizer satisfies the oracle inequality.
-(This form is what the union bound of Proposition B4, Step 4 needs.) -/
-theorem lemmaB2_bad (hNet : Hyp.LowRankNet)
+/-- **Lemma B.2, bad-event form, uniform in `Δ*`.** The bad set of `lemmaB2_bad` is built from
+the design, the noise and the net only, so one set of probability at most `δ` serves every
+target `Δ*` at once (the observations `Y = XΔ*ᵀ + σE₀` share the noise; C6). -/
+theorem lemmaB2_bad_unif (hNet : Hyp.LowRankNet)
     {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
     (X : Matrix s (Σ ℓ, d ℓ) ℝ) {S R : ∀ ℓ, Matrix (d ℓ) (d ℓ) ℝ}
     (hR : ∀ ℓ, R ℓ * (R ℓ)ᵀ = S ℓ) (hdet : ∀ ℓ, IsUnit (R ℓ).det) (hn : 0 < Fintype.card s)
     (hS₁ : (empCov X - (1 / 2 : ℝ) • blockDiagonal' S).PosSemidef)
     (hS₂ : ((3 / 2 : ℝ) • blockDiagonal' S - empCov X).PosSemidef)
-    (Δs : Matrix κ (Σ ℓ, d ℓ) ℝ) {σ : ℝ} (hσ : 0 < σ) (E₀ : Ω → Matrix s κ ℝ)
+    {σ : ℝ} (hσ : 0 < σ) (E₀ : Ω → Matrix s κ ℝ)
     (hE₀ : HasLaw E₀ (Hyp.stdGaussMatrix s κ) μ) {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1)
     (r : ι → ℕ) :
-    ∃ bad : Set Ω, μ bad ≤ ENNReal.ofReal δ ∧ ∀ ω ∉ bad,
+    ∃ bad : Set Ω, μ bad ≤ ENNReal.ofReal δ ∧ ∀ ω ∉ bad, ∀ Δs : Matrix κ (Σ ℓ, d ℓ) ℝ,
       ∀ Δh : Matrix κ (Σ ℓ, d ℓ) ℝ, (∀ ℓ, (blk Δh ℓ).rank ≤ r ℓ) →
       (∀ Δ : Matrix κ (Σ ℓ, d ℓ) ℝ, (∀ ℓ, (blk Δ ℓ).rank ≤ r ℓ) →
         empLoss X Δs (σ • E₀ ω) Δh ≤ empLoss X Δs (σ • E₀ ω) Δ) →
@@ -183,7 +180,7 @@ theorem lemmaB2_bad (hNet : Hyp.LowRankNet)
   rw [hδeq] at hbad
   refine ⟨_, hbad, fun ω hω => ?_⟩
   simp only [Set.mem_ofPred_eq, not_exists, not_le] at hω
-  intro Δh hΔh hmin
+  intro Δs Δh hΔh hmin
   -- on the good event: `⟨H, V'⟩ < u` on the net, hence `⟨H, V⟩ ≤ (4/3)u` on `𝒯(2r)`
   have hM : ∀ V' ∈ N, frobInner (whiteNoise X R (σ • E₀ ω)) (stack V') ≤ u := fun V' hV' => by
     rw [← hY ω ⟨V', hV'⟩]; exact (hω ⟨V', hV'⟩).le
@@ -205,6 +202,30 @@ theorem lemmaB2_bad (hNet : Hyp.LowRankNet)
     have : Lg ≤ 24 * wcount κ d r + Real.log (1 / δ) := by simp only [Lg]; linarith
     nlinarith [sq_nonneg σ, mul_nonneg (sq_nonneg σ) hlogδ]
   linarith
+
+/-- *Superseded by `lemmaB2_bad_uncond`, which drops `Hyp.LowRankNet`
+(discharged by `lowRankNet_holds`); kept unchanged, as the form proved from the hypothesis.*
+
+**Lemma B.2, bad-event form.** There is a set of noise outcomes of probability at most `δ`
+outside of which every block-rank-`r` empirical risk minimizer satisfies the oracle inequality.
+(This form is what the union bound of Proposition B4, Step 4 needs.) -/
+theorem lemmaB2_bad (hNet : Hyp.LowRankNet)
+    {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (X : Matrix s (Σ ℓ, d ℓ) ℝ) {S R : ∀ ℓ, Matrix (d ℓ) (d ℓ) ℝ}
+    (hR : ∀ ℓ, R ℓ * (R ℓ)ᵀ = S ℓ) (hdet : ∀ ℓ, IsUnit (R ℓ).det) (hn : 0 < Fintype.card s)
+    (hS₁ : (empCov X - (1 / 2 : ℝ) • blockDiagonal' S).PosSemidef)
+    (hS₂ : ((3 / 2 : ℝ) • blockDiagonal' S - empCov X).PosSemidef)
+    (Δs : Matrix κ (Σ ℓ, d ℓ) ℝ) {σ : ℝ} (hσ : 0 < σ) (E₀ : Ω → Matrix s κ ℝ)
+    (hE₀ : HasLaw E₀ (Hyp.stdGaussMatrix s κ) μ) {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1)
+    (r : ι → ℕ) :
+    ∃ bad : Set Ω, μ bad ≤ ENNReal.ofReal δ ∧ ∀ ω ∉ bad,
+      ∀ Δh : Matrix κ (Σ ℓ, d ℓ) ℝ, (∀ ℓ, (blk Δh ℓ).rank ≤ r ℓ) →
+      (∀ Δ : Matrix κ (Σ ℓ, d ℓ) ℝ, (∀ ℓ, (blk Δ ℓ).rank ≤ r ℓ) →
+        empLoss X Δs (σ • E₀ ω) Δh ≤ empLoss X Δs (σ • E₀ ω) Δ) →
+      wSq (Δh - Δs) (blockDiagonal' S) ≤ 12 * ∑ ℓ, mtailSq (blk Δs ℓ * R ℓ) (r ℓ) +
+        3072 * σ ^ 2 * (wcount κ d r + Real.log (1 / δ)) / Fintype.card s := by
+  obtain ⟨bad, hbad, hgood⟩ := lemmaB2_bad_unif hNet μ X hR hdet hn hS₁ hS₂ hσ E₀ hE₀ hδ hδ1 r
+  exact ⟨bad, hbad, fun ω hω => hgood ω hω Δs⟩
 
 /-- *Superseded by `lemmaB2_uncond`, which drops `Hyp.LowRankNet`
 (discharged by `lowRankNet_holds`); kept unchanged, as the form proved from the hypothesis.*

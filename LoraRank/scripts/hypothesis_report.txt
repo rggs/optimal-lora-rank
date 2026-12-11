@@ -152,6 +152,8 @@ LoraRank.theoremA_i_uncond: (none)
 LoraRank.theoremA_i_uncond_sqrt: (none)
 LoraRank.B1i_risk: (none)
 LoraRank.B1iii_upper_risk: (none)
+LoraRank.lemmaB2_bad_unif_uncond: (none)
+LoraRank.B1iii_upper_risk_unif: (none)
 LoraRank.lemma0: LoraRank.Hyp.SampleCovBound
 LoraRank.measurableSet_forall_min: (none)
 LoraRank.joint_of_cond: (none)

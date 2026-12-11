@@ -167,6 +167,8 @@ LoraRank.theoremA_i_uncond_sqrt
 # Step 2 — B1 risk forms (conditional on ℰ₀)
 LoraRank.B1i_risk
 LoraRank.B1iii_upper_risk
+LoraRank.lemmaB2_bad_unif_uncond
+LoraRank.B1iii_upper_risk_unif
 # Step 2 — Lemma 0 and joint (design + noise) statements
 LoraRank.lemma0
 LoraRank.measurableSet_forall_min

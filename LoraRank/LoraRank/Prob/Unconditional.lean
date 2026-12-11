@@ -152,4 +152,24 @@ theorem B4_step4_bad_uncond {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω)
         3072 * σ ^ 2 * (2 * wcount κ d r + Real.log (1 / δ)) / Fintype.card s :=
   B4_step4_bad lowRankNet_holds μ X hR hdet hn hS₁ hS₂ Δs hσ E₀ hE₀ hδ hδe hw m
 
+/-- **Lemma B.2, bad-event form, uniform in `Δ*`, unconditional.**
+    `lemmaB2_bad_unif` without `Hyp.LowRankNet`: one noise event of probability at most `δ`
+    on which the oracle inequality holds for every target `Δ*` simultaneously. -/
+theorem lemmaB2_bad_unif_uncond {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω)
+    [IsProbabilityMeasure μ]
+    (X : Matrix s (Σ ℓ, d ℓ) ℝ) {S R : ∀ ℓ, Matrix (d ℓ) (d ℓ) ℝ}
+    (hR : ∀ ℓ, R ℓ * (R ℓ)ᵀ = S ℓ) (hdet : ∀ ℓ, IsUnit (R ℓ).det) (hn : 0 < Fintype.card s)
+    (hS₁ : (empCov X - (1 / 2 : ℝ) • blockDiagonal' S).PosSemidef)
+    (hS₂ : ((3 / 2 : ℝ) • blockDiagonal' S - empCov X).PosSemidef)
+    {σ : ℝ} (hσ : 0 < σ) (E₀ : Ω → Matrix s κ ℝ)
+    (hE₀ : HasLaw E₀ (Hyp.stdGaussMatrix s κ) μ) {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1)
+    (r : ι → ℕ) :
+    ∃ bad : Set Ω, μ bad ≤ ENNReal.ofReal δ ∧ ∀ ω ∉ bad, ∀ Δs : Matrix κ (Σ ℓ, d ℓ) ℝ,
+      ∀ Δh : Matrix κ (Σ ℓ, d ℓ) ℝ, (∀ ℓ, (blk Δh ℓ).rank ≤ r ℓ) →
+      (∀ Δ : Matrix κ (Σ ℓ, d ℓ) ℝ, (∀ ℓ, (blk Δ ℓ).rank ≤ r ℓ) →
+        empLoss X Δs (σ • E₀ ω) Δh ≤ empLoss X Δs (σ • E₀ ω) Δ) →
+      wSq (Δh - Δs) (blockDiagonal' S) ≤ 12 * ∑ ℓ, mtailSq (blk Δs ℓ * R ℓ) (r ℓ) +
+        3072 * σ ^ 2 * (wcount κ d r + Real.log (1 / δ)) / Fintype.card s :=
+  lemmaB2_bad_unif lowRankNet_holds μ X hR hdet hn hS₁ hS₂ hσ E₀ hE₀ hδ hδ1 r
+
 end LoraRank

@@ -162,4 +162,54 @@ theorem B1iii_upper_risk [Nonempty ι] {Ω : Type} [MeasurableSpace Ω] (μ : Me
   have := E.B1iii_upper_max hP h1 rP hrP hcP
   linarith
 
+/-- **Theorem B1(iii), upper bound, risk form, uniform over the class (coupled noise).** On one
+noise event of probability at least `1 − δ`, for *every* `Δ*` in the envelope class
+(`σᵢ(Δ*_ℓ R_ℓ) ≤ C_ℓ (i+1)^{−α_ℓ}`), with observations `Y = XΔ*ᵀ + σE₀` built from the same
+noise, every minimizer at the envelope ranks `r^E` satisfies, for every `r^P ∈ ℛ_P`,
+`R(Δ̂_{r^E}) ≤ 12(∑_ℓ T̄_ℓ(r^P_ℓ) + K_α U₀ + v̄_rej) + c₂σ² log(1/δ)/n`.
+The ranks `r^E` depend only on the envelope, so `lemmaB2_bad_unif_uncond` applies at once (C6). -/
+theorem B1iii_upper_risk_unif [Nonempty ι] {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω)
+    [IsProbabilityMeasure μ]
+    (X : Matrix s (Σ ℓ, d ℓ) ℝ) {S : ∀ ℓ, Matrix (d ℓ) (d ℓ) ℝ}
+    (hR : ∀ ℓ, R ℓ * (R ℓ)ᵀ = S ℓ) (hdet : ∀ ℓ, IsUnit (R ℓ).det) (hn : 0 < Fintype.card s)
+    (hS₁ : (empCov X - (1 / 2 : ℝ) • blockDiagonal' S).PosSemidef)
+    (hS₂ : ((3 / 2 : ℝ) • blockDiagonal' S - empCov X).PosSemidef)
+    (hσ : 0 < σ) (E₀ : Ω → Matrix s κ ℝ)
+    (hE₀ : HasLaw E₀ (Hyp.stdGaussMatrix s κ) μ) {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1)
+    (E : Envelope ι) (hEm : ∀ ℓ, E.m ℓ = min (Fintype.card (d ℓ)) (Fintype.card κ))
+    (hEw : ∀ ℓ, E.w ℓ = Fintype.card (d ℓ) + Fintype.card κ)
+    (hEβ : E.β = 256 * σ ^ 2 / Fintype.card s)
+    (h1 : ∀ ℓ, 1 ≤ E.rhoL ℓ) {P : ℝ} (hP : 0 ≤ P) (hk' : 0 < Fintype.card κ) :
+    1 - ENNReal.ofReal δ ≤ μ {ω | ∀ Δs : Matrix κ (Σ ℓ, d ℓ) ℝ,
+      (∀ ℓ (i : ℕ), msv (blk Δs ℓ * R ℓ) i ≤ E.C ℓ * ((i : ℝ) + 1) ^ (-E.α ℓ)) →
+      ∀ Δh : Matrix κ (Σ ℓ, d ℓ) ℝ,
+      (∀ ℓ, (blk Δh ℓ).rank ≤ E.rE P ℓ) →
+      (∀ Δ : Matrix κ (Σ ℓ, d ℓ) ℝ, (∀ ℓ, (blk Δ ℓ).rank ≤ E.rE P ℓ) →
+        empLoss X Δs (σ • E₀ ω) Δh ≤ empLoss X Δs (σ • E₀ ω) Δ) →
+      ∀ rP, E.toProblem.Feasible rP → E.toProblem.cost rP ≤ P →
+        wSq (Δh - Δs) (blockDiagonal' S) ≤
+          12 * (∑ ℓ, E.toProblem.tail ℓ (rP ℓ) +
+            256 * (2 + univ.sup' univ_nonempty (fun ℓ => 1 / (2 * E.α ℓ - 1))) * E.U0 +
+            E.toProblem.vRej P) +
+          3072 * σ ^ 2 * Real.log (1 / δ) / Fintype.card s} := by
+  obtain ⟨bad, hbad, hgood⟩ :=
+    lemmaB2_bad_unif_uncond μ X hR hdet hn hS₁ hS₂ hσ E₀ hE₀ hδ hδ1 (E.rE P)
+  refine one_sub_le_of_compl μ (fun ω hω Δs hA Δh hΔh hmin rP hrP hcP => ?_) hbad
+  have h := hgood ω hω Δs Δh hΔh hmin
+  set A := matProblem κ d Δs R σ (Fintype.card s) hk'
+  rw [lemmaB2_F (hk := hk') _ hn] at h
+  have hle : A.F (E.rE P) ≤ E.toProblem.F (E.rE P) := by
+    refine F_le_of_energy_le A E.toProblem (funext fun ℓ => (hEm ℓ).symm)
+      (funext fun ℓ => (hEw ℓ).symm) hEβ.symm (fun ℓ i => ?_) _
+    change msv (blk Δs ℓ * R ℓ) i ^ 2 ≤ E.energy ℓ i
+    have h0 : 0 ≤ msv (blk Δs ℓ * R ℓ) i := sv_nonneg _ _
+    calc msv (blk Δs ℓ * R ℓ) i ^ 2 ≤ (E.C ℓ * ((i : ℝ) + 1) ^ (-E.α ℓ)) ^ 2 :=
+          pow_le_pow_left₀ h0 (hA ℓ i) 2
+      _ = E.energy ℓ i := by
+          rw [Envelope.energy, mul_pow, ← Real.rpow_natCast (((i : ℝ) + 1) ^ _),
+            ← Real.rpow_mul (by positivity)]
+          norm_num [mul_comm]
+  have := E.B1iii_upper_max hP h1 rP hrP hcP
+  linarith
+
 end LoraRank

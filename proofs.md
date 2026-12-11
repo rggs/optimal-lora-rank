@@ -490,7 +490,7 @@ A_P = \min_{\mathbf r\in\mathcal R_P}\sum_\ell \bar T_\ell(r_\ell), \qquad U_0 =
 Assume Gaussian design and that every layer satisfies Part A's interior conditions: 1 ≤ ρ\_ℓ := (C\_ℓ²/(βw\_ℓ))^{γ\_ℓ} ≤ m\_ℓ − 1, and the lower-bound conditions of Theorem A(ii) for dimensions (k, d\_ℓ). Then:
 
 - *Lower bound.* inf over Δ̂ ∈ 𝔈\_P of sup over 𝒜 of E R(Δ̂) ≥ max(A\_P, (c/2)U₀), with c from Theorem A(ii).
-- *Upper bound.* With probability at least 1 − 2δ, sup over 𝒜 of R(Δ̂\_{**r**^E}) ≤ 12(A\_P + K\_αU₀ + v̄\_rej) + c₂σ²log(1/δ)/n, where K\_α = 256(2 + max\_ℓ 1/(2α\_ℓ − 1)) and v̄\_rej is the envelope greedy's rejected value, at most one envelope direction.
+- *Upper bound.* For every Δ\* ∈ 𝒜, with probability at least 1 − 2δ, R(Δ̂\_{**r**^E}) ≤ 12(A\_P + K\_αU₀ + v̄\_rej) + c₂σ²log(1/δ)/n, where K\_α = 256(2 + max\_ℓ 1/(2α\_ℓ − 1)) and v̄\_rej is the envelope greedy's rejected value, at most one envelope direction.
 
 So for fixed δ, LoRA ERM with the envelope allocation is minimax-optimal over budget-P adapters up to constants depending only on the α\_ℓ, apart from the one-direction rounding term.
 
@@ -630,6 +630,52 @@ using 1/(1 − x) ≤ e^{2x} for x ≤ 1/2, and w\_ℓ ≥ log L + 1 (from log(L
 - the block-rank covering bound, giving an estimation cost equal to the total adapter parameter count over n with no log L factor (Lemma B.2);
 - minimax optimality under a parameter budget, with the budget cost A\_P and the data cost U₀ shown to add (Theorem B1(iii));
 - the exact condition for a uniform rank to be optimal, and its loss otherwise (Theorem B2).
+
+## Verification status (Lean 4)
+
+Every result in Parts A and B is machine-checked in Lean 4 (Mathlib v4.36.0; 188 main declarations, branch optimal-lora-rank), using only Lean's standard axioms plus at most four classical theorems stated as hypotheses. The deterministic results, which carry most of the project's new content, use no hypotheses at all.
+
+| Result | Lean declarations | Hypotheses still used |
+| --- | --- | --- |
+| Lemma 0 | lemma0 | SampleCovBound |
+| Lemma 1 | lemma1, lemma1\_attained, lemma1\_sqrt | none |
+| Lemma 2, sharp constant 72 | lemma2, lemma2\_sqrt | GaussianOpNormBound |
+| Lemma 2, constant 3072 (one-layer case of Lemma B.2) | from lemmaB2\_uncond | none |
+| Theorem A(i), sharp constant | theoremA\_i\_cond | GaussianOpNormBound |
+| Theorem A(i), constant 6144 in place of 144 | theoremA\_i\_uncond | none |
+| Theorem A(ii) | theoremA\_ii, theoremA\_ii\_sqrt | GrassmannianPacking, Fano |
+| Lemma B.1 | lemmaB1, lemmaB1\_attained | none |
+| Lemmas B.N and B.2 | lemmaBN\_uncond, lemmaB2\_uncond | none |
+| Theorem B1(i) | B1i\_threshold, B1i\_exact, B1i\_near, B1i\_nonbinding | none |
+| Theorem B1(ii), items 1–4 | B1ii\_item1, B1ii\_item1\_eq and the other B1ii\_ declarations | none |
+| Theorem B1(iii), upper bound (per target) | B1iii\_upper, B1iii\_upper\_max | none |
+| Theorem B1(iii), approximation floor | B1iii\_approx\_floor | none |
+| Theorem B1(iii), estimation floor and lower bound | B1iii\_est\_floor, B1iii\_lower | GrassmannianPacking, Fano |
+| Theorem B2 | B2\_ declarations | none |
+| Proposition B4, Steps 2–4 and item 1 | pilot\_spectrum\_sandwich, B4\_item1, B4\_step4\_uncond | none |
+| End-to-end probability statements (design event included) | \_joint forms | SampleCovBound (plus GaussianOpNormBound for sharp constants) |
+
+**The four hypotheses.** All are textbook results, quoted from their sources in the Lean docstrings.
+
+- *SampleCovBound*: sample-covariance concentration (Vershynin, *High-Dimensional Probability*, Thm. 4.6.1).
+- *GaussianOpNormBound*: the operator norm of a Gaussian matrix (Gordon's inequality plus Gaussian concentration). Needed only for sharp constants.
+- *GrassmannianPacking*: metric entropy of the Grassmannian (Pajor 1998).
+- *Fano*: Fano's inequality in its standard average-error form (Wainwright 2019, Ch. 15; Yu 1997). Formalizing it needs a few KL lemmas that Mathlib lacks; estimated at 2–4 days, left for later.
+
+Two further hypotheses used during the work, LowRankNet (Candès–Plan Lemma 3.1) and GaussianMaxBound, were proved in Lean and are no longer assumed.
+
+**Not formalized:** the small-n RSC remarks, the sub-Gaussian-noise note, the penalized-selection remark and the two-sided (K-FAC) extension.
+
+**Corrections found by the formalization:**
+
+- Theorem B1(ii): the closed form was stated as an identity "up to rounding" and was false as written; it is now an exact four-item statement (lower bound, threshold location, rounding gap).
+- Theorem B1(ii), items 3–4: directions exactly at the noise floor were counted by the formula but never taken by greedy; the count ρ̃ now excludes them.
+- Theorem B1(ii), item 1: "up to ties" replaced by the sandwich ρ⁺(τ\*) ≤ r^E ≤ ρ(τ\*).
+- Theorem B1(iii): the upper bound holds for each target Δ\* (probability per target), not with the supremum inside the probability.
+- Proposition B4: constant 3.3 corrected to 3.29 (conclusion unchanged).
+- Theorem A(ii): Fano citation corrected; the assumption c₁ ≤ 8 made explicit.
+
+All constants in the paper were checked and hold.
 
 ## References
 

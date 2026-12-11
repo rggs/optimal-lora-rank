@@ -221,12 +221,19 @@ one-day budget, so `Fano` stays a hypothesis.
   - *B1(i)/(iii) risk forms* fix the comparator `r` (resp. `r^P`) outside the probability, i.e.
     "for every r ∈ ℛ_P, w.p. ≥ 1 − 2δ …"; since the bound is then minimized over a deterministic
     set, this is the paper's statement.
-  - *Uniformity in Δ\* (follow-up to C1).* B1(iii)'s risk form is proved **for each Δ\* ∈ 𝒜** (the
-    probability statement is pointwise in Δ\*). The paper puts `sup_{Δ*∈𝒜}` inside the probability.
-    The Lean `lemmaB2_bad` produces its bad set after `Δ*` is fixed, so C1's plan (an event that
-    depends only on (X, E)) is **not yet** carried out. Fixing it means proving a variant
-    `∃ bad, ∀ Δ*, …` (the proof's bad event `{φ > …}` does not involve Δ\*); this is a new
-    statement, so it awaits your go-ahead.
+  - *Uniformity in Δ\* (follow-up to C1); resolved.* **Official form (your decision, after
+    Phase 4): per target**: for every Δ\* ∈ 𝒜, with probability ≥ 1 − 2δ, R(Δ̂_{r^E}) ≤ bound
+    (`B1iii_upper_risk`, `B1iii_upper_risk_joint`); `proofs.md` now says so. Optional
+    coupled-space corollary, done: Lemma B.2's bad set is built from (X, E₀) and the net only, so
+    `lemmaB2_bad_unif` (and `lemmaB2_bad_unif_uncond`) give one noise event of probability ≤ δ on
+    which the oracle inequality holds for every Δ\* at once, with observations `XΔ*ᵀ + σE₀`
+    sharing the noise. Since `r^E` depends only on the envelope, `B1iii_upper_risk_unif` puts
+    `∀ Δ* ∈ 𝒜` inside the probability (conditional on ℰ₀, probability ≥ 1 − δ). `lemmaB2_bad`
+    is now a one-line specialization; its statement is unchanged. *Not done:* the joint
+    (design-and-noise, 1 − 2δ) form of the uniform corollary. `joint_of_cond` needs the joint event
+    to be measurable, and measurability of an event quantified over all Δ\* ∈ 𝒜 hasn't been
+    proved (the per-target event's measurability uses `measurableSet_good_blockRank` at a fixed
+    Δ\*). The conditional form already shows the statement doesn't depend on Δ\*.
   - *B4 hypotheses.* `B4_cond`/`B4_joint` assume exactly the paper's δ ≤ 1/e and
     log(L/δ) ≤ w_ℓ, plus `k ≥ 1`, `n ≥ 1`, `σ > 0`, `L ≥ 1`. Item 2 is stated with the pilot
     ranks `r̂` computed from the same data as the final fit, as in the paper (no sample splitting);
