@@ -49,7 +49,7 @@ through as overrides.
 | | `e1/e1_risk_ratio.png` | risk at the predicted rank / risk at the oracle best rank |
 | | `e1/e1_weighted_vs_unweighted.png` | risk vs r: RRR vs truncated SVD of Δ̂_OLS, and noise-free truncation of Δ*Σ^{1/2} vs Δ* |
 | | `e1/{curves,summary,slopes}.csv`, `calibration.json` | raw risk curves, per-run summary, slopes, fitted c |
-| `scripts/run_e2.sh` | `e2/e2_allocations.png` | risk / oracle-greedy risk for the 5 allocation rules at 10/25/50% budgets |
+| `scripts/run_e2.sh` | `e2/e2_allocations.png` | risk / oracle-greedy risk for 6 allocation rules at 10/25/50% budgets (`pilot_debiased_naive` and `pilot_debiased` are in `allocations.csv` only) |
 | | `e2/e2_b2_ratio.png` | measured uniform/greedy risk ratio vs the B2 formula, as heterogeneity varies |
 | | `e2/{allocations,hetero}.csv` | per-run ranks, parameter counts, risks |
 | `scripts/run_e3.sh` | `e3/roberta/e3_c2_over_w.png` | C_ℓ²/w_ℓ across modules (uniform rank is optimal iff this is flat) |

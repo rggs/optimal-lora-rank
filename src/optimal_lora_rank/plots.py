@@ -118,8 +118,8 @@ def plot_e1(d: Path):
 
 
 # ---------------------------------------------------------------- E2
-E2_METHODS = ["oracle_greedy", "pilot_greedy", "envelope", "uniform", "random", "pilot_debiased_naive",
-              "pilot_debiased", "pilot_debiased_stop"]
+# pilot_debiased_naive and pilot_debiased are still in allocations.csv (README) but not plotted
+E2_METHODS = ["oracle_greedy", "pilot_greedy", "envelope", "uniform", "random", "pilot_debiased_stop"]
 
 
 def plot_e2(d: Path):
@@ -129,7 +129,7 @@ def plot_e2(d: Path):
     budgets = sorted(df.budget_frac.unique())
     fig, axes = plt.subplots(1, len(budgets), figsize=(3.4 * len(budgets), 3.2), sharey=True, squeeze=False)
     for ax, bf in zip(axes[0], budgets):
-        off = {m: 1.0 + 0.03 * (i - 3.5) for i, m in enumerate(E2_METHODS)}  # small x-dodge (log axis)
+        off = {m: 1.0 + 0.03 * (i - (len(E2_METHODS) - 1) / 2) for i, m in enumerate(E2_METHODS)}  # small x-dodge (log axis)
         for i, m in enumerate(E2_METHODS):
             g = df[(df.budget_frac == bf) & (df.method == m)].groupby("n").rel_risk
             if len(g.median()):
