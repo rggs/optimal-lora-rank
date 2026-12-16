@@ -69,12 +69,15 @@ with the definitions (same book)
 "isotropic" is `E⟨Aᵢ, x⟩² = ‖x‖²` for all `x` (equivalent to `E AᵢAᵢᵀ = I`); "`‖Aᵢ‖_ψ₂ ≤ K`" is
 `E exp(⟨Aᵢ, x⟩²/K²) ≤ 2` for unit `x` (equivalent to (2.13), whose infimum is attained by monotone
 convergence); the conclusion holds for every `K > 0` bounding all `‖Aᵢ‖_ψ₂`, which is equivalent to
-the source's `K = maxᵢ ‖Aᵢ‖_ψ₂`. -/
+the source's `K = maxᵢ ‖Aᵢ‖_ψ₂`. The column index is nonempty (`[Nonempty n]`, i.e. `n ≥ 1`), as
+in the source, where `sₙ(A)` and the sphere `S^{n−1}` presuppose `n ≥ 1`. Without it the statement is
+false: with `n = 0` columns, `sₙ(A)` becomes `sv0 A (0 − 1) = sv0 A 0 = 0` (natural subtraction), and
+`√m − CK²t > 0` for small `K` (H1; refuted in `final_review/SampleCovBound_is_false.lean`). -/
 structure SampleCovBound : Prop where
   bound : ∃ C : ℝ, 0 < C ∧
     ∀ {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
-      {m n : Type} [Fintype m] [Fintype n] [DecidableEq n] (A : Ω → Matrix m n ℝ) (K : ℝ),
-      0 < K →
+      {m n : Type} [Fintype m] [Fintype n] [Nonempty n] [DecidableEq n] (A : Ω → Matrix m n ℝ)
+      (K : ℝ), 0 < K →
       (∀ i, Measurable fun ω => A ω i) →
       iIndepFun (fun i ω => A ω i) μ →
       (∀ i (x : n → ℝ), ∫ ω, (A ω *ᵥ x) i ∂μ = 0) →

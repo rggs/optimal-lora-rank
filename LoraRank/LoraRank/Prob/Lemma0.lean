@@ -138,6 +138,7 @@ theorem lemma0 (hcov : Hyp.SampleCovBound)
   have hl2 : 0 ≤ Real.log (2 / δ) := Real.log_nonneg (by rw [le_div_iff₀ hδ]; linarith)
   have hexp : 2 * Real.exp (-t ^ 2) = δ := by
     rw [Real.sq_sqrt hl2, Real.exp_neg, Real.exp_log (by positivity)]; field_simp
+  haveI : Nonempty n := Fintype.card_pos_iff.mp hd
   have h := hbound μ W K hK hmeas hind hmean hiso hsub t (Real.sqrt_nonneg _)
   rw [hexp] at h
   refine h.trans (measure_mono fun ω hω => ?_)

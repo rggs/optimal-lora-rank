@@ -144,6 +144,13 @@ form (4.22 of the source is not needed): with `t = √log(2/δ)` the source give
 `n ≥ 100C²K⁴(d₁ + log(1/δ))` makes `CK²(√d₁ + t) ≤ √n/5`, hence `s²/n ∈ [16/25, 36/25] ⊂ [1/2, 3/2]`.
 So `c_K = lemma0Const · K⁴` with the absolute `lemma0Const = 100C²`, as the paper says ("depending
 only on K"). Two trivial extra assumptions: `d₁ ≥ 1` and `δ ≤ 1`.
+*Correction (final review).* As first stated, H1 allowed an empty column index (`n = 0`). There
+`sₙ(A)` is `sv0 A (0 − 1) = sv0 A 0 = 0` by natural subtraction, so the lower bound demands
+`√m − CK²t ≤ 0`, which fails for `m ≥ 1` and small `K`: the hypothesis was refutable
+(`final_review/SampleCovBound_is_false.lean`), and every theorem assuming it was vacuous. H1 now
+requires `[Nonempty n]`, as the source does implicitly (sub-gaussian vectors in `ℝⁿ`, `S^{n−1}`,
+`sₙ(A)`). The only use, `lemma0`, already assumes `d₁ ≥ 1` and supplies the instance from it, so no
+other statement changes.
 
 **H2 `GaussianOpNormBound` (Gordon + Gaussian concentration).** The paper needs
 `P{‖G‖ > √d₁ + √d₂ + t} ≤ e^{−t²/2}` (Lemma 2 Step 2 with `t = √(2 log(1/δ))`). Vershynin 2010
