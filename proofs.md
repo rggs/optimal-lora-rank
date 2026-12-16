@@ -633,7 +633,7 @@ using 1/(1 − x) ≤ e^{2x} for x ≤ 1/2, and w\_ℓ ≥ log L + 1 (from log(L
 
 ## Verification status (Lean 4)
 
-Every result in Parts A and B is machine-checked in Lean 4 (Mathlib v4.36.0; 188 main declarations, branch optimal-lora-rank), using only Lean's standard axioms plus at most four classical theorems stated as hypotheses. The deterministic results, which carry most of the project's new content, use no hypotheses at all.
+Every result in Parts A and B is machine-checked in Lean 4 (Mathlib v4.36.0; 190 main declarations, branch optimal-lora-rank), using only Lean's standard axioms plus at most four classical theorems stated as hypotheses. The deterministic results, which carry most of the project's new content, use no hypotheses at all.
 
 | Result | Lean declarations | Hypotheses still used |
 | --- | --- | --- |
@@ -648,7 +648,7 @@ Every result in Parts A and B is machine-checked in Lean 4 (Mathlib v4.36.0; 188
 | Lemmas B.N and B.2 | lemmaBN\_uncond, lemmaB2\_uncond | none |
 | Theorem B1(i) | B1i\_threshold, B1i\_exact, B1i\_near, B1i\_nonbinding | none |
 | Theorem B1(ii), items 1–4 | B1ii\_item1, B1ii\_item1\_eq and the other B1ii\_ declarations | none |
-| Theorem B1(iii), upper bound (per target) | B1iii\_upper, B1iii\_upper\_max | none |
+| Theorem B1(iii), upper bound (per target; uniform over the class) | B1iii\_upper, B1iii\_upper\_max, B1iii\_upper\_risk\_unif | none |
 | Theorem B1(iii), approximation floor | B1iii\_approx\_floor | none |
 | Theorem B1(iii), estimation floor and lower bound | B1iii\_est\_floor, B1iii\_lower | GrassmannianPacking, Fano |
 | Theorem B2 | B2\_ declarations | none |
